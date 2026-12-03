@@ -1,6 +1,7 @@
 YUKISPOKEN = false
 KARDINELSPOKEN = false
-VARGSPOKEN = false
+ISLANDEVACTUATED = false
+ISLANDQUESTFINISHED = false
 
 function initNPCs()
     CreateNPC {
@@ -39,6 +40,10 @@ function initNPCs()
         name = "TownFarmer",
         callback = BriefingTownFarmer,
     }
+    CreateNPC {
+        name = "FarmerBear",
+        callback = BriefingFarmerBear,
+    }
     if GDB.GetString("Shagsworthquest") == "1" then
         CreateMilitaryGroup(8, Entities.PU_LeaderRifle2, 0, GetPosition("ShagsworthSpawn"), "Shagsworth")
         CreateMilitaryGroup(8, Entities.CU_AggressiveDog1, 0, GetPosition("ScoobSpawn"), "Scoob")
@@ -57,6 +62,151 @@ function initNPCs()
         name = "LighthouseKeeper",
         callback = BriefingLighthouse
     }
+    CreateNPC {
+        name = "captainmaingate",
+        callback = BriefingCaptainAnimalIsland
+    }
+end
+
+function initDestructionTroll()
+    CreateMilitaryGroup(6, Entities.CU_Evil_Troll1, 0, GetPosition("trolldestrospawn"), "trolldestro")
+    LookAt("trolldestro","stoneView")
+    SetEntitySize(GetEntityId("trolldestro"), 6)
+    Logic.SetTaskList(GetEntityId("trolldestro"),TaskLists.TL_TRAIN2_BARRACKS2)
+    StartCountdown(30 * 60 - Difficulty * 5,destroyBolders1 ,false)
+end
+
+function destroyBolders1()
+    Logic.CreateEffect( GGL_Effects.FXBuildingSmoke, GetPosition("r2").X, GetPosition("r2").Y, 1 );
+    for i = 1, 4 do
+        DestroyEntity("r" .. i)
+    end
+    StartCountdown(30 * 60 - Difficulty * 5 * 60,destroyBolders2 ,false)
+end
+
+function destroyBolders2()
+    Logic.CreateEffect( GGL_Effects.FXBuildingSmoke, GetPosition("r6").X, GetPosition("r6").Y, 1 );
+    for i = 5, 8 do
+        DestroyEntity("r" .. i)
+    end
+    StartCountdown(30 * 60 - Difficulty * 5 * 60,destroyBolders3 ,false)
+end
+
+function destroyBolders3()
+    Logic.CreateEffect( GGL_Effects.FXBuildingSmoke, GetPosition("r10").X, GetPosition("r10").Y, 1 );
+    for i = 9, 12 do
+        DestroyEntity("r" .. i)
+    end
+    StartCountdown(30 * 60 - Difficulty * 5 * 60,destroyBolders4 ,false)
+end
+
+function destroyBolders4()
+    Logic.CreateEffect( GGL_Effects.FXBuildingSmoke, GetPosition("r15").X, GetPosition("r15").Y, 1 );
+    for i = 13, 17 do
+        DestroyEntity("r" .. i)
+    end
+    Explore.Hide("blockedpath")
+    Explore.Hide("islandExplore")
+    DestroyEntity("trolldestro")
+    for i = 1, 6 do
+        DestroyEntity("islandcamp" .. i)
+    end
+    if not ISLANDEVACTUATED then
+        for i = 1, 4 do
+            DestroyEntity("islandscholar" .. i)
+        end
+    end
+    if not ISLANDQUESTFINISHED then
+        DestroyEntity("islandthief")
+    end
+end
+
+function checkForBridge()
+    local bridges, bridge = Logic.GetEntitiesInArea(Entities.PB_Bridge2, GetPosition("bridgecheck").X, GetPosition("bridgecheck").Y, 1000, 1)
+    if bridge ~= nil and Logic.IsConstructionComplete(bridge) == 1 then
+        evacuateIslandVillagers()
+        return true
+    end
+end
+
+function evacuateIslandVillagers()
+    ISLANDEVACTUATED = true
+    for i = 1, 4 do
+        Trigger.RequestTrigger(Events.LOGIC_EVENT_EVERY_SECOND, "", "moveScholar" , 1, {}, {"islandscholar"..i})
+    end
+    for i = 1, 2 do
+        --Trigger.RequestTrigger(Events.LOGIC_EVENT_EVERY_SECOND, "", "moveAnimal" , 1, {}, {"gaz"..i})
+    end
+    for i = 1, 2 do
+        --Trigger.RequestTrigger(Events.LOGIC_EVENT_EVERY_SECOND, "", "moveAnimal" , 1, {}, {"dr"..i})
+    end
+    for i = 1, 2 do
+        --Trigger.RequestTrigger(Events.LOGIC_EVENT_EVERY_SECOND, "", "moveAnimal" , 1, {}, {"ze"..i})
+    end
+    --Trigger.RequestTrigger(Events.LOGIC_EVENT_EVERY_SECOND, "", "moveAnimal" , 1, {}, {"elephant"})
+    CreateNPC {
+        name = "islandthief",
+        callback = BriefingIslandThief
+    }
+end
+
+
+function moveScholar(_Id)
+    if IsNear(_Id,"islandscholarmeetup", 200) then
+        return true
+    end
+    Move(_Id,"islandscholarmeetup")
+end
+
+function moveAnimal(_animalId)
+    if IsNear(_animalId,"animalshelter", 200) then
+        return true
+    end
+    Move(_animalId,"animalshelter")
+end
+
+function animalCageQuest()
+    StartSimpleJob("checkForChest")
+    StartSimpleJob("checkForFenceIsland")
+end
+
+function checkForFenceIsland()
+    if IsNear("Pilgrim","fenceanimals1",800) or IsNear("Ari","fenceanimals1",800) then
+        local fenceEntity = ReplaceEntity(GetEntityId("fenceanimals1"),Entities.XD_ScriptEntity)
+        SetEntityName(fenceEntity,"fenceanimals1")
+    end
+end
+
+function checkForChest()
+    local HeroName
+    if IsNear("Ari","chestgoods", 500) then
+        HeroName = "Ari"
+    elseif IsNear("Pilgrim","chestgoods", 500) then
+        HeroName = "Pilgrim"
+    else
+        return false
+    end
+    local countdown = StartCountdown(9 + Difficulty,nil,true)
+    Message( HeroName.. " versucht das Schloß zu öffnen...")
+    Trigger.RequestTrigger(Events.LOGIC_EVENT_EVERY_SECOND, "", "lockpickChest" , 1, {}, {HeroName, countdown})
+    return true
+end
+
+function lockpickChest(_HeroName, _Countdown)
+    if Counter.Tick2("lockpickChest", 10) then
+        CreateNPC {
+            name = "islandthief",
+            callback = BriefingIslandThiefBringBack,
+            heroName = _HeroName
+        }
+        ReplaceEntity("chestgoods",Entities.XD_ChestOpen)
+        return true
+    end
+    if IsNear(_HeroName,"chestgoods", 300) == false then
+        StopCountdown(_Countdown)
+        StartSimpleJob("checkForChest")
+        return true
+    end
 end
 
 function Tribute1()
@@ -129,7 +279,7 @@ function TributeLighthouse()
     AddTribute({
         playerId = 1,
         text = "Gebt dem Leuchthauswärter 500 Kohle, um ein starkes Signal auszusenden.",
-        cost = {Coal = 500},
+        cost = {Knowledge = 500},
         Callback = function ()
             Message("Leuchthauswärter: Das Feuer ist eintfacht. Mal schauen, was die uns schicken.")
             StartCountdown(600,reeinforcementsSturmbach,false)
@@ -139,11 +289,11 @@ end
 
 function reeinforcementsSturmbach()
     local pos = GetPosition("reeinfSturmbach")
-    if SCHWARZACTIVE == 1 then
-        CreateMilitaryGroup(8, Entities.PU_Travelling_Salesman, 0, pos, "GoldCaravan" )
-        CreateMilitaryGroup(8, Entities.PU_Travelling_Salesman, 0, pos, "IronCaravan" )
-        CreateMilitaryGroup(8, Entities.PU_Travelling_Salesman, 0, pos, "WoodCaravan" )
-        CreateMilitaryGroup(8, Entities.PU_Travelling_Salesman, 0, pos, "SulfurCaravan" )
+    if SCHWARZACTIVE then
+        CreateMilitaryGroup(1, Entities.PU_Travelling_Salesman, 0, pos, "GoldCaravan" )
+        CreateMilitaryGroup(1, Entities.PU_Travelling_Salesman, 0, pos, "IronCaravan" )
+        CreateMilitaryGroup(1, Entities.PU_Travelling_Salesman, 0, pos, "WoodCaravan" )
+        CreateMilitaryGroup(1, Entities.PU_Travelling_Salesman, 0, pos, "SulfurCaravan" )
         Trigger.RequestTrigger(Events.LOGIC_EVENT_EVERY_SECOND, "", "controlCaravan", 1, {}, {"Gold"})
         StartCountdown(2, function ()
             Trigger.RequestTrigger(Events.LOGIC_EVENT_EVERY_SECOND, "", "controlCaravan", 1, {}, {"Iron"})
@@ -170,7 +320,7 @@ function controlCaravan(_res)
     if IsDead(_res .. "Caravan") then
         return true
     end
-    if IsNear(_res .. "Caravan", "p1hq") then
+    if IsNear(_res .. "Caravan", "p1hq", 2000) then
         if _res == "Gold" then
             AddGold(600)
         elseif _res == "Iron" then
@@ -225,7 +375,7 @@ function moveGuardianBack()
 end
 
 function waitForVargQuest()
-    if VARGSPOKEN == true then
+    if MapEditor_Armies[3] then
         StartSimpleJob("moveShagsNorth")
         return true
     end
@@ -247,6 +397,7 @@ end
 
 function necroSidequest()
     CreateMilitaryGroup(6,Entities.CU_Evil_Queen,0,GetPosition("bonepit"),"necrobone")
+    CUtil.SetEntityDisplayName(GetEntityId("necrobone"),"Nekromant")
     StartSimpleJob("checkForNecroBone")
 end
 
@@ -255,14 +406,15 @@ function checkForNecroBone()
         UseNecroAbility("necrobone")
         Message("Torwächter: In was wurde ich hier wieder reingezerrt...")
         StartCountdown(2, createNecroBoneArmy, false)
-        StartSimpleJob("checkForBonepit")
+        StartSimpleJob("checkForNecroBonePit")
         return true
     end
 end
 
 function checkForNecroBonePit()
-    if IsDead("ghostvargspawner1") and IsDead("ghostvargspawner2") and AreEnemiesInArea(1, "ghostvargspawn2",4500) == false then
+    if IsDead("ghostvargspawner1") and IsDead("ghostvargspawner2") then
         StartSimpleJob("moveShagsworthPit")
+        return true
     end
 end
 
@@ -278,4 +430,35 @@ function moveShagsworthPit()
     end
     Move("Shagsworth","ShagsworthPos")
     Move("Scoob","ScoobPos")
+end
+
+function summonBonePit()
+    local pos = GetPosition("bonepit")
+    Logic.CreateEffect(GGL_Effects.FXKalaPoison,pos.X,pos.Y)
+    local army = createPitArmy()
+    DestroyEntity("necrobone")
+    Camera.ScrollSetLookAt(pos.X,pos.Y)
+    Trigger.RequestTrigger(Events.LOGIC_EVENT_EVERY_SECOND, "", "checkForPitArmy" , 1, {}, {army})
+end
+
+function checkForPitArmy(_armyId)
+    if IsDead(Armies[_armyId]) then
+        BriefingBonePitMissing()
+        return true
+    end
+end
+
+function checkForAnimalBone()
+    if IsNear("Ari","skull",200) then
+        Message("Ari: Der Schädel sieht groß genug aus, braucht Ihr den noch?")
+        StartCountdown(4,function ()
+            Message("Schlächter: Nein der ist nur ein Abfallprodukt vom letzten Festmahl, nehmt ihn ruhig mit.")
+            DestroyEntity("skull")
+            CreateNPC {
+                name = "Shagsworth",
+                callback = BriefingShagsworthTroll,
+            }
+        end,false)
+        return true
+    end
 end

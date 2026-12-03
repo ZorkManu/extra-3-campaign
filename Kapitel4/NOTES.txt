@@ -1,0 +1,4 @@
+- Camps einnehmen Zeitlimit
+- Danach längere Angriffsphase
+- Wohnstätten rushes
+- Verbündete nehmen die 3 Städte

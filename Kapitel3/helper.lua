@@ -142,6 +142,43 @@ function countdownNecroArmy(_NecroNo)
 	end
 end
 
+function createNecroArmy(_pos)
+    Armies[CONST_ARMY_INDEX] = {
+        player = 5,
+        id = GetFirstFreeArmySlot(5),
+        strength = 8,
+        position = GetPosition(_pos),
+        rodeLength = 3000
+    }
+
+    SetupArmy(Armies[CONST_ARMY_INDEX])
+
+    local troopDescription = {}
+    troopDescription.maxNumberOfSoldiers = 4
+    troopDescription.minNumberOfSoldiers = 1
+    troopDescription.experiencePoints = HIGH_EXPERIENCE
+
+    for i = 1, Difficulty * 3 do
+        troopDescription.leaderType = getRandomGhostTroop()
+        EnlargeArmy(Armies[CONST_ARMY_INDEX], troopDescription)
+    end
+
+    Trigger.RequestTrigger(Events.LOGIC_EVENT_EVERY_SECOND, "", "controlArmyAdvance" , 1, {}, {CONST_ARMY_INDEX})
+    CONST_ARMY_INDEX = CONST_ARMY_INDEX + 1
+end
+
+function GetHealth( _entity )
+    local entityID = GetEntityId( _entity );
+
+    if not Tools.IsEntityAlive( entityID ) then
+        return 0;
+    end
+    local maxHealth = Logic.GetEntityMaxHealth( entityID );
+    local health = Logic.GetEntityHealth( entityID );
+
+    return ( health / maxHealth ) * 100;
+end
+
 function DisplaySpecialNames() --Quelle fritz_98: Der edle Lord Buck
     SpecialNames = {
         Necro = "Nekromant",

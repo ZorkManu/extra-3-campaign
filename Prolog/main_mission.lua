@@ -197,6 +197,7 @@ function checkForUnknownAttacker()
 end
 
 function thirdQuest()
+    SetupPlayerAi( 2, {constructing = true, extracting = true, repairing = true, serfLimit = 0} )
     MapEditor_Armies[2].offensiveArmies.strength = 3
     Logic.SetShareExplorationWithPlayerFlag(1, 2, 1)
     DestroyEntity(GetEntityId("villager2"))

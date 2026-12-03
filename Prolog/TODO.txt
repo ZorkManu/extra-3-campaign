@@ -3,6 +3,7 @@ TODO:
 - Onload Spielerfarben
 - AfraidEsotheric
 - Leibidauerspawn verringern
+- Shagsworth Sidequest einkerkern überarbeiten
 
 "ready to test":
 - DZ Limit Deaktivieren

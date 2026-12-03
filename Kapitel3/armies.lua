@@ -1,5 +1,7 @@
 Armies = {}
 BKArmies = {}
+MARYARMY = {}
+LASTARMY = {}
 
 CONST_ARMY_INDEX = 0
 
@@ -36,8 +38,8 @@ function createInitialArmies()
     --createGeneralSpawner(5, Difficulty * 4 + 2, "archeryghostsulfurspawn", 3500, 60, "archeryghostsulfur", GhostArcheryTypes, true, true, "archeryghostsulfurspawnAdvance")
     createGeneralSpawner(5, Difficulty * 3 + 8, "barracksghostislandspawn", 3800, 60, "barracksghostisland", GhostSword4Types, true, false, "barracksghostislandspawn", "islandghostdef")
     createGeneralSpawner(5, Difficulty * 2, "barracksghostislandspawn", 3800, 180, "barracksghostisland", GhostSword4Types, true, true, "barracksghostislandspawnAdvance")
-    createGeneralSpawner(6, Difficulty * 5, "islandStoneSpawn", 3800, 60, nil, NVTypes, true, false, "islandStoneSpawn")
-    createGeneralSpawner(6, Difficulty * 5, "islandStoneSpawn", 40000, 300, nil, NVTypes, true, true, "islandStoneSpawnAdvance")
+    --createGeneralSpawner(6, Difficulty * 5, "islandStoneSpawn", 3800, 60, nil, NVTypes, true, false, "islandStoneSpawn")
+    --createGeneralSpawner(6, Difficulty * 5, "islandStoneSpawn", 40000, 300, nil, NVTypes, true, true, "islandStoneSpawnAdvance")
     createBKSpawnerDefend(5)
 
     --CityDefenders
@@ -124,7 +126,7 @@ function createBKSpawnerDefend(_playerId)
         strength = 12,
         position = GetPosition("bkspawn"),
         rodeLength = 4000,
-        respawnTime = 40,
+        respawnTime = 5,
         spawnGenerator = GetEntityId("bk6"),
         spawnTypes = BlackKnightTypes,
         endless = true,
@@ -164,15 +166,6 @@ function swapBKArmies()
     killBlackKnights()
     --createBKSpawnerAdvance(4)
     createBKSpawnerDefend(4)
-end
-
-function checkForBKOutpost()
-    if IsDead("bk6") then
-        Redeploy(MapEditor_Armies[2], GetPosition("bottomgate"), 4000, "defensiveArmies",GetEntityId("barracksbottom"))
-        Redeploy(MapEditor_Armies[2], GetPosition("bottomgate"), 4000, "defensiveArmies",GetEntityId("archerybottom"))
-        Redeploy(MapEditor_Armies[2], GetPosition("bottomgate"), 4000, "defensiveArmies",GetEntityId("foundrymiddlebottom"))
-        return true
-    end
 end
 
 function controlArmyDefendSpawnerBK(_id)
@@ -332,7 +325,7 @@ function createTreeTrollDefender()
     troopDescription.experiencePoints = HIGH_EXPERIENCE
     troopDescription.leaderType = Entities.CU_Evil_LeaderSkirmisher1
 
-    for i = 1, Difficulty*2 do
+    for i = 1, Difficulty do
         EnlargeArmy(Armies[CONST_ARMY_INDEX], troopDescription)
     end
 
@@ -353,6 +346,9 @@ function controlArmyAdvanceSpawner(_id, _spawner)
 end
 
 function controlArmyAdvanceKardinel(_id)
+    if INSIDE then
+        return true
+    end
     if IsDead("Kardinel") then
         StartCountdown(60, function ()
             createKardinel("KerberosEntrance")
@@ -364,6 +360,9 @@ function controlArmyAdvanceKardinel(_id)
 end
 
 function controlArmyAdvanceKerberos(_id)
+    if INSIDE then
+        return true
+    end
     if IsDead("Kerberos") then
         DestroyEntity("Kerberos")
         StartCountdown(60, function ()
@@ -419,7 +418,7 @@ function controlArmyAdvanceBarbarian(_id)
         DestroyEntity("Yuki")
         CreateMilitaryGroup(3, Entities.CU_Barbarian_Hero, 0, GetPosition("VargPos"), "Varg")
         CreateMilitaryGroup(3, Entities.PU_Hero11, 0, GetPosition("YukiPos"), "Yuki")
-        CreateMilitaryGroup(2, Entities.CU_VeteranLieutenant, 0, GetPosition("gatevargspawn"), "VargGateKeeper")
+        CreateMilitaryGroup(3, Entities.CU_VeteranLieutenant, 0, GetPosition("gatevargspawn"), "VargGateKeeper")
         LookAt("VargGateKeeper","VargVillage")
         BriefingVarg()
         return true
@@ -482,6 +481,9 @@ function createVargArmy()
 end
 
 function controlArmyAdvanceVarg(_id)
+    if INSIDE then
+        return true
+    end
     if IsDead("Varg") then
         StartCountdown(60, function ()
             DestroyEntity("Varg")
@@ -596,7 +598,7 @@ function graveMonasteryArmies()
     SetupArmy(Armies[CONST_ARMY_INDEX])
 
     local troopDescription = {}
-    troopDescription.maxNumberOfSoldiers = 5 + Difficulty
+    troopDescription.maxNumberOfSoldiers = 5 + Difficulty * 2
     troopDescription.minNumberOfSoldiers = 1
     troopDescription.experiencePoints = HIGH_EXPERIENCE
     troopDescription.leaderType = Entities.PU_LeaderSword4_Spectral
@@ -624,7 +626,7 @@ function createGhostErecArmy()
     local leaderIds = GetPlayerLeaderIds(8)
         for i = 1, table.getn(leaderIds) do
             local currentLeaderId = leaderIds[i]
-            if currentLeaderId ~= GetEntityId("Shagsworth") or currentLeaderId ~= GetEntityId("Scoob") then
+            if currentLeaderId ~= GetEntityId("Shagsworth") and currentLeaderId ~= GetEntityId("Scoob") then
                 ConnectLeaderWithArmy(currentLeaderId,Armies[CONST_ARMY_INDEX])
             end
         end
@@ -639,16 +641,16 @@ function createMarySpawner()
     createGeneralSpawner(7, Difficulty * 3 + 2, "middlecavspawn", 40000, 60, "middlecavspawner", HeavyCavTypes, true, true, "middlecavspawneradvance")
     --createGeneralSpawner(7, Difficulty * 3 + 4, "middlecavspawn", 4000, 60, "middlecavspawner", HeavyCavTypes, true, false, "middlecavspawner")
 
-    createGeneralSpawner(7, Difficulty * 2, "bottomarcherspawn", 40000, 60, "bottomarcherspawner", RangedTypes, true, true, "bottomarcherspawneradvance")
+    createGeneralSpawner(7, Difficulty, "bottomarcherspawn", 40000, 60, "bottomarcherspawner", RangedTypes, true, true, "bottomarcherspawneradvance")
     --createGeneralSpawner(7, Difficulty, "bottomarcherspawn", 10000, 60, "bottomarcherspawner", RangedTypes, true, false, "bottomarcherspawner")
 
-    createGeneralSpawner(7, Difficulty * 2, "bottomswordspawn", 40000, 60, "bottomswordspawner", MeleeTypes, true, true, "bottomswordspawneradvance")
+    createGeneralSpawner(7, Difficulty, "bottomswordspawn", 40000, 60, "bottomswordspawner", MeleeTypes, true, true, "bottomswordspawneradvance")
     --createGeneralSpawner(7, Difficulty, "bottomswordspawn", 10000, 60, "bottomswordspawner", MeleeTypes, true, false, "bottomswordspawner")
 
-    createGeneralSpawner(7, Difficulty * 2, "bottomghostspawn2", 40000, 60, "bottomghostspawner2", RangedTypes, true, true, "bottomghostspawner2advance")
+    createGeneralSpawner(7, Difficulty, "bottomghostspawn2", 40000, 60, "bottomghostspawner2", RangedTypes, true, true, "bottomghostspawner2advance")
     --createGeneralSpawner(7, Difficulty * 2, "bottomghostspawn2", 4000, 60, "bottomghostspawner2", RangedTypes, true, false, "bottomghostspawner2")
 
-    createGeneralSpawner(7, Difficulty * 2, "bottomghostspawn4", 40000, 60, "bottomghostspawner4", MeleeTypes, true, true, "bottomghostspawner4advance")
+    createGeneralSpawner(7, Difficulty, "bottomghostspawn4", 40000, 60, "bottomghostspawner4", MeleeTypes, true, true, "bottomghostspawner4advance")
     --createGeneralSpawner(7, Difficulty * 2, "bottomghostspawn4", 4000, 60, "bottomghostspawner4", MeleeTypes, true, false, "bottomghostspawner4")
 end
 
@@ -670,6 +672,123 @@ function createNecroBoneArmy()
     CONST_ARMY_INDEX = CONST_ARMY_INDEX + 1
 end
 
+function createPitArmy()
+    Armies[CONST_ARMY_INDEX] = {
+        player = 6,
+        id = GetFirstFreeArmySlot(6),
+        strength = 8,
+        position = GetPosition("bonepit"),
+        rodeLength = 3000
+    }
+
+    SetupArmy(Armies[CONST_ARMY_INDEX])
+
+    local troopDescription = {}
+    troopDescription.maxNumberOfSoldiers = 4
+    troopDescription.minNumberOfSoldiers = 1
+    troopDescription.experiencePoints = HIGH_EXPERIENCE
+
+    for i = 1, Difficulty * 3 do
+        troopDescription.leaderType = getRandomNVTroop()
+        EnlargeArmy(Armies[CONST_ARMY_INDEX], troopDescription)
+    end
+    Trigger.RequestTrigger(Events.LOGIC_EVENT_EVERY_SECOND, "", "controlArmyAdvance" , 1, {}, {CONST_ARMY_INDEX})
+    CONST_ARMY_INDEX = CONST_ARMY_INDEX + 1
+    return CONST_ARMY_INDEX - 1
+end
+
+function createInsideDefender()
+    for i = 1, 2 do
+        CreateMilitaryGroup(7,Entities.PU_LeaderSword4,12,GetPosition("insidearmies" .. i), "insidesoldiers" .. i)
+    end
+    if Difficulty == 1 or Difficulty == 3 then
+        CreateMilitaryGroup(7,Entities.PU_LeaderPoleArm4,12,GetPosition("insidearmies5"), "insidesoldiers5")
+        CreateMilitaryGroup(7,Entities.PU_LeaderSword4,12,GetPosition("insidearmies6"), "insidesoldiers6")
+    end
+    if Difficulty == 2 or Difficulty == 3 then
+        for i = 4, 5 do
+            CreateMilitaryGroup(7,Entities.PU_LeaderPoleArm4,12,GetPosition("insidearmies" .. i), "insidesoldiers" .. i)
+        end
+        for i = 7, 8 do
+            CreateMilitaryGroup(7,Entities.PU_LeaderPoleArm4,12,GetPosition("insidearmies" .. i), "insidesoldiers" .. i)
+        end
+    end
+end
+
+function armyInside()
+    MARYARMY = {
+        player = 7,
+        id = GetFirstFreeArmySlot(7),
+        strength = 8,
+        position = GetPosition("insidearmies5"),
+        rodeLength = 3000
+    }
+
+    SetupArmy(MARYARMY)
+
+    ConnectLeaderWithArmy(GetEntityId("Mary"),MARYARMY)
+
+    for i = 1, 8 do
+        if not IsDead("insidesoldiers" .. i) then
+            ConnectLeaderWithArmy(GetEntityId("insidesoldiers" .. i),MARYARMY)
+        end
+    end
+
+    StartSimpleJob("controlArmyAdvanceMary")
+end
+
+function createInsideNVs()
+    if Difficulty >= 2 then
+        CreateMilitaryGroup(6,Entities.CU_Evil_Queen,0,GetPosition("nvspawninside5"),"necroinside1")
+        CUtil.SetEntityDisplayName(GetEntityId("necroinside1"),"Nekromant")
+    end
+    if Difficulty >= 3 then
+        CreateMilitaryGroup(6,Entities.CU_Evil_Queen,0,GetPosition("nvspawninside6"),"necroinside2")
+        CUtil.SetEntityDisplayName(GetEntityId("necroinside2"),"Nekromant")
+    end
+    CreateEntity(6,Entities.PU_Hero14,GetPosition("nvspawninside7"),"Erebos")
+
+    for i = 1, 4 do
+        CreateMilitaryGroup(6, Entities.CU_Evil_LeaderBearman1,8+Difficulty*4,GetPosition("nvspawninside" ..i),"nvinside"..i)
+    end
+end
+
+function controlInsideNVs()
+    if not IsDead("necroinside1") then
+        Trigger.RequestTrigger(Events.LOGIC_EVENT_EVERY_SECOND, "", "controlNecroEnd" , 1, {}, {1})
+    end
+    if not IsDead("necroinside2") then
+        Trigger.RequestTrigger(Events.LOGIC_EVENT_EVERY_SECOND, "", "controlNecroEnd" , 1, {}, {2})
+    end
+
+    LASTARMY = {
+        player = 6,
+        id = GetFirstFreeArmySlot(6),
+        strength = 6,
+        position = GetPosition("insidearmies5"),
+        rodeLength = 3000
+    }
+
+    SetupArmy(LASTARMY)
+
+    ConnectLeaderWithArmy(GetEntityId("Erebos"),LASTARMY)
+
+    for i = 1, 4 do
+        if not IsDead("nvinside" .. i) then
+            ConnectLeaderWithArmy(GetEntityId("nvinside" .. i),LASTARMY)
+        end
+    end
+
+    StartSimpleJob("controlArmyAdvanceEnd")
+end
+
+function controlNecroEnd(_necroId)
+    if IsDead("necroinside" .. _necroId) then
+        return true
+    end
+    UseNecroAbility("necroinside" .. _necroId)
+end
+
 function controlArmyDefend(_id)
     if IsDead(Armies[_id]) then
         return true
@@ -682,4 +801,18 @@ function controlArmyAdvance(_id)
         return true
     end
     Advance(Armies[_id])
+end
+
+function controlArmyAdvanceMARY()
+    if IsDead(MARYARMY) then
+        return true
+    end
+    Defend(MARYARMY)
+end
+
+function controlArmyAdvanceEnd()
+    if IsDead(LASTARMY) then
+        return true
+    end
+    Defend(LASTARMY)
 end

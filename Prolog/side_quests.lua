@@ -94,6 +94,9 @@ function isArenaFighterRemaining(_arenafight)
         end
         return true
     end
+    if IsDead("Schwarz") then
+        DestroyEntity(GetEntityId("Schwarz"))
+    end
     if IsDead("Ari") and IsDead("Schwarz") then
         ARENA_OCCUPIED = false
         DestroyEntity(GetEntityId("Ari"))

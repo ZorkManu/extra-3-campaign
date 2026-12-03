@@ -297,6 +297,101 @@ function armyOverrides()
             end
         end
     end
+    -- function to control armies' attack target and to give the respective command
+    ManualControl_AttackTarget = function(_player, _armyId, _id, _type, _target)
+
+        local tabname, range, pos, newtarget, IsMelee, etype, dist
+        etype = Logic.GetEntityType(_id)
+        local f = function(_tab, _id, _ntarget)
+            if not _tab[_id].currenttarget and _ntarget and Logic.GetDiplomacyState(_player, Logic.EntityGetPlayer(_ntarget)) == Diplomacy.Hostile then
+                _tab[_id].currenttarget = _ntarget
+                _tab[_id].lasttime = Logic.GetTime()
+            else
+                if _tab[_id].currenttarget and _tab[_id].currenttarget ~= _ntarget and _ntarget and Logic.GetDiplomacyState(_player, Logic.EntityGetPlayer(_ntarget)) == Diplomacy.Hostile then
+                    _tab[_id].currenttarget = _ntarget
+                    _tab[_id].lasttime = Logic.GetTime()
+                end
+            end
+            if _tab.baitDetection then
+                if _target then
+                    local dist = GetDistance(_target, _id)
+                    if dist > _tab.rodeLength then
+                        _tab[_id].TriggerIDs.baitDetectionTrigger = Trigger.RequestTrigger( Events.LOGIC_EVENT_EVERY_SECOND, nil, "ControlLeaderStillBaitedJob", 1, nil, {_id, _target, _armyId, _type})
+                    end
+                end
+            end
+        end
+
+        if not _armyId then
+            tabname = MapEditor_Armies[_player][_type]
+            range = tabname.baseDefenseRange
+        else
+            tabname = ArmyTable[_player][_armyId]
+            range = tabname.rodeLength
+        end
+
+        tabname[_id] = tabname[_id] or {}
+        if _target and not Logic.IsEntityAlive(_target) then
+            _target = nil
+        end
+        if tabname[_id].currenttarget and not Logic.IsEntityAlive(tabname[_id].currenttarget) then
+            tabname[_id].currenttarget = nil
+        end
+
+        pos = GetPosition(_id)
+        newtarget = CheckForBetterTarget(_id, _target or tabname[_id].currenttarget, nil)
+        if not newtarget or newtarget <= 0 or not Logic.IsEntityAlive(newtarget) then
+            newtarget = GetNearestEnemyInRange(_player, tabname.enemySearchPosition or pos, range - GetDistance(pos, tabname.enemySearchPosition or tabname.position))
+            or GetNearestTarget(_player, _id)
+        end
+
+        IsMelee = (Logic.IsEntityInCategory(_id, EntityCategories.Melee) == 1)
+        IsAntiBuildingCannon = (gvAntiBuildingCannonsRange[etype] ~= nil)
+        dist = GetDistance(_id, newtarget)
+
+        if newtarget and newtarget > 0 then
+            if IsMelee then
+                if Logic.GetSector(newtarget) == Logic.GetSector(_id) then
+                    if dist > range then
+                        if _target then
+                            f(tabname, _id, _target)
+                            Logic.GroupAttack(_id, _target)
+                        end
+                    else
+                        f(tabname, _id, newtarget)
+                        Logic.GroupAttack(_id, newtarget)
+                    end
+                end
+
+            else
+                if dist > range then
+                    if _target then
+                        f(tabname, _id, _target)
+                        Logic.GroupAttack(_id, _target)
+                    end
+                else
+                --[[if IsAntiBuildingCannon then
+                    local maxrange = GetEntityTypeBaseAttackRange(etype)
+                    if dist > maxrange + 200 and dist < maxrange * 2 then
+                        if not Logic.IsEntityMoving(_id) then
+                            RetreatToMaxRange(_id, newtarget, maxrange * 9/10)
+                        end
+                    else
+                        Logic.GroupAttack(_id, newtarget)
+                    end
+                else]]
+                    Logic.GroupAttack(_id, newtarget)
+                    --end
+                    f(tabname, _id, newtarget)
+                end
+            end
+        else
+            if _target then
+                f(tabname, _id, _target)
+                Logic.GroupAttack(_id, _target)
+            end
+        end
+    end
 end
 
 function DisplaySpecialNames() --Quelle fritz_98: Der edle Lord Buck

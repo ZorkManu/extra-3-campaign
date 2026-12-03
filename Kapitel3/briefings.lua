@@ -101,7 +101,9 @@ function BriefingEnterMercius()
     briefing.finished = function ()
         GUI.DestroyMinimapPulse(GetPosition("Dario").X,GetPosition("Dario").Y)
         Explore.Hide("explDario")
-        Logic.SetShareExplorationWithPlayerFlag(1, 2, 1)
+        Explore.Show("explGate1",GetPosition("leftwall5"),2500)
+        Explore.Show("explGate2",GetPosition("middlewall9"),2500)
+        Explore.Show("explGate3",GetPosition("bottomwall4"),2500)
         initWoodcutterChiefNPC()
         Move("Helias","HeliasStudyPos")
         local markerPos = GetPosition("p2captain")
@@ -144,7 +146,7 @@ function BriefingSulfurBaseConquered()
     ASP("Ari","Ari","Sehr gut, wie steht es um die Reparatur der Tore?",true)
     ASP("p2captain","Hauptmann der Bürgerwehr","Nach unserer Einschätzung: Schlecht. @cr Würden wir die Tore jetzt verstärken, würden diese Fiecher ihre Trolle schicken und die ganze Arbeit wäre für nichts.",true)
     ASP("Ari","Ari","Irgendwelche Ideen oder soll ich Euch zum Arbeiten zwingen?",true)
-    ASP("p2captain","Hauptmann der Bürgerwehr","Ganz ruhig, ich habe tatsächlich Eine.")
+    ASP("p2captain","Hauptmann der Bürgerwehr","Ganz ruhig, ich habe tatsächlich Eine.",true)
     ASP("BigTree","Hauptmann der Bürgerwehr","Außerhalb der Mauern steht ein großer stabiler uralter Baum. Mit dem Holz sollte das Tor länger standhalten.",false)
     ASP("Ari","Ari","Wir sollen also hinter den gegnerischen Linien holzfällen. @cr Dort sind nicht nur Nebelkrieger und Geister sondern auch schwarze Ritter. @cr Ich denke wir widmen uns erst anderen Aufgaben.",true)
     ASP("p2captain","Hauptmann der Bürgerwehr","Alles klar, sagt bescheid wenn der Weg zum Baum frei ist.",true)
@@ -152,9 +154,9 @@ function BriefingSulfurBaseConquered()
 
     briefing.finished = function ()
         startWoodCutterQuest()
-        ResearchTechnology( Technologies.GT_ChainBlock, 1 )
         GUI.DestroyMinimapPulse(GetPosition("barracksghostsulfurspawn").X,GetPosition("barracksghostsulfurspawn").Y,2)
         GUI.CreateMinimapMarker(GetPosition("BigTree").X,GetPosition("BigTree").Y,2)
+        Explore.Show("exploreBigTree",GetPosition("BigTree"),2000)
         local markerPos = GetPosition("Strategist")
         GUI.CreateMinimapMarker(markerPos.X,markerPos.Y,2)
         CreateNPC {
@@ -245,7 +247,7 @@ function BriefingAllGatesReeinforced()
             ASP("Dario","Dario","Nochmal fallen wir nicht auf deine billigen Tricks rein. @cr Was ist dein eigentliches Ziel?",true)
             AP{
                 title = "Ari",
-                text = "Lass gut sein Liebster, @cr wir werden sehen ob er lügt, wenn wir in Evelance ankommen. @cr Kerberos sagte, " .. textFmF, true,
+                text = "Lass gut sein Liebster, @cr wir werden sehen ob er lügt, wenn wir in Evelance ankommen. @cr Kerberos sagte, " .. textFmF,
                 position = GetPosition("Ari"),
                 action = function ()
                     LookAt("Ari","Dario")
@@ -303,24 +305,103 @@ function BriefingAllGatesReeinforced()
     briefing.finished = function ()
         safeVillage()
         mopUpGathering()
+        Logic.SetShareExplorationWithPlayerFlag(1, 2, 1)
     end
 
     StartBriefing(briefing)
 end
 
 function BriefingScolar()
+    if MapEditor_Armies[4].armies[1] == nil or MapEditor_Armies[3] == nil then
+        CreateNPC {
+            name = "p2scolar",
+            callback = BriefingScolar,
+        }
+        Message("Ari: Ich sollte erst die Routen nach Südfang und Nevassa sichern.")
+        return
+    end
+    CreateEntity(2,Entities.PU_Hero11,GetPosition("yukischolar"),"yukicutscholar")
     local briefing = {};
     local AP, ASP = AddPages(briefing);
 
-    ASP("p2scolar","test","test",true)
+    ASP("Ari","Ari","Ich falle mal mit der Tür ins Haus, wie sieht es mit der Übersetzung aus?",true)
+    ASP("p2scolar","Professor","Ziemlich gut. Wir konnten nahezu den Text komplett entziffern. @cr Bis auf einige Passagen, deren Worte in Verlorenheit gegangen sind.",true)
+    ASP("p2scolar","Professor","Die Rede ist hier von einem Ritual welches die Armee des Himmels herbeirufen kann.",true)
+    ASP("Ari","Ari","Für mich wirkten die bisherigen Krieger aber nicht gerade wie Engel.",true)
+    ASP("p2scolar","Professor","Dieses Ritual kann normalerweise nur von Dienern Gottes ausgeführt, werden. @cr @cr Es liegt nahe, dass unseren bisherigen Gegner durch ein konträres Ritual erschaffen wurden.",true)
+    ASP("Helias","Helias","Ich habe beschlossen, dass wir das beschriebene Ritual selbst durchführen werden. @cr @cr Möge Gottes Zorn unsere Feind treffen!",true)
+    ASP("Ari","Ari","Das sind gute Neuigkeiten. @cr Lasst uns am Besten direkt anfangen.",true)
+    ASP("p2scolar","Professor","Der Text erwähnt eine Substanz die sich Flüssigkeit des Kreislaufes nennt. @cr Es scheint als müssten wir die erst in die Hände bekommen und für dieses Ritual wohl eine Menge.",true)
+    ASP("Ari","Ari","Und wo finden wir diese Flüssigkeit?",true)
+    ASP("p2scolar","Professor","Es wird beschrieben, dass sich Unmengen in dem Besitz des ewigen Volkes befindet.",true)
+    ASP("Helias","Helias","Das ewige Volk? @cr Viele alte Sagen ranken um ein uraltes Volk, welches geschaffen wurde, um im Hintergrund bleiben, bis sich die Welt in Dunkelheit stürzt. @cr Ihre Generäle sollen es mit ganzen Armeen aufnehmen können.",true)
+    ASP("Helias","Helias","Kann es wirklich sein, dass sich ebendieses Volk von unseren Widersachern hat bezwingen lassen?",true)
+    ASP("p2scolar","Professor","Leider ist das alles, was ich dazu beitragen kann.",true)
+    AP{
+        title = "Yuki",
+        text = "Vielleicht kann ich helfen",
+        position = GetPosition("yukicutscholar"),
+        action = function ()
+            Move("yukicutscholar","yukischolarmove")
+        end,
+        dialogCamera = true
+    }
+    ASP("Ari","Ari","Yuki? @cr Hattest du nicht Etwas vor?",true)
+    ASP("yukischolarmove","Yuki","Ja das habe ich, aber manchmal packt mich doch die Neugier. *grinst*",true)
+    ASP("Helias","Helias","Ich vermute dieses eigentliche Vorhaben verheißt nichts ..",true)
+    ASP("Ari","Ari","Ihre Aktivitäten gehen mich nicht an und dich schon gar nicht Helias. @cr Was hast du beizutragen, Yuki?",true)
+    ASP("poisonedwell","Yuki","Bei einem kleinen Spaziergang über die Mauerzinnen, konnte ich einige *Nekromanten*, @cr so nenne ich sie zumindest @cr erspähen, die etwas in den Brunnen einer zerstörten Siedlung schütteten.",false)
+    ASP("yukischolarmove","Yuki","Ich würde wetten, dass es sich dabei um eure *Flüssigkeit des Kreislaufes* handelt. @cr Und bisher habe ich noch nie eine Wette verloren *grinst breit*",true)
+    ASP("Ari","Ari","Ich zweifele nicht an deinem Gespür, doch außerhalb der Mauern ist es ziemlich gefährlich, deswegen haben wir die Tore erst verstärkt.",true)
+    ASP("Helias","Helias","Ich kann es kaum glauben, dass sich soetwas Wertvolles in zerstörten Brunnen befindet. @cr Wir haben jedoch keine bessere Spur.",true)
+    ASP("Ari","Ari","Das heißt dann wohl irgendwer muss sich da raus trauen und ich habe das Gefühl ihr schaut mich Beide nicht ohne Grund so an.",true)
+    ASP("yukischolarmove","Yuki","Ich wünsche viel Spaß",true)
+    ASP("Helias","Helias","Die Armee der Stadt ist ziemlich erschöpft vom langen Kämpfen. Deine Leute sind die Beste wahl. @cr Der Kommandant öffnet dir das Tor wenn du bereit bist.",true)
+    ASP("Ari","Ari","Na super, ich habe mal wieder die Ehre und Pilgrim wird sich wahrscheinlich sogar noch auf einen Auftrag wie diesen freuen ...",true)
 
     briefing.finished = function ()
-        ResearchTechnology(Technologies.GT_Printing, 1)
-        local NPC = {
+        CreateEntity(0, Entities.XD_Sparkles,GetPosition("poisonedwell"),"wellspark")
+        CreateNPC {
+            name = "gateCaptain",
+            callback = BriefingOpenGate
+        }
+        DestroyEntity("yukicutscholar")
+    end
+
+    StartBriefing(briefing)
+end
+
+function BriefingOpenGate()
+    local briefing = {};
+    local AP, ASP = AddPages(briefing);
+
+    ASP("gateCaptain","Hauptmann des Nordtors","Wir haben das Tor gerade erst geschlossen und Ihr wollt es direkt wieder öffnen? @cr Seis drum, Befehl ist Befehl.",true)
+
+    briefing.finished = function ()
+        for i = 1, 2 do
+            local gate = ReplaceEntity( GetEntityId("uppergate" .. i), Entities.XD_WallStraightGate)
+            SetEntityName(gate, "uppergate" .. i)
+        end
+        GATEOPEN[3] = true
+        necroQuest()
+        StartSimpleJob("nearWell")
+    end
+
+    StartBriefing(briefing)
+end
+
+function BriefingCloseGateAgain()
+    local briefing = {};
+    local AP, ASP = AddPages(briefing);
+
+    ASP("gateCaptain","Hauptmann des Nordtors","Gut, dass Ihr es geschafft habt. @cr Wir schließen das Tor wieder.",true)
+
+    briefing.finished = function ()
+        closeDoorAgain()
+        CreateNPC {
             name = "Helias",
             callback = BriefingToCathedral
         }
-        CreateNPC(NPC)
     end
 
     StartBriefing(briefing)
@@ -330,10 +411,19 @@ function BriefingToCathedral()
     local briefing = {};
     local AP, ASP = AddPages(briefing);
 
-    ASP("Helias","Helias","to be done",true)
+    ASP("Ari","Ari","Wir haben Einiges aus dem Brunnen mitnehmen können. Irgendwelche Neuigkeiten?",true)
+    ASP("p2scolar","Gelehrter","Es gibt noch eine Sache, ja. @cr Ich konnte noch entschlüsseln, dass dieses Ritual unter keinen Umständen nachts durchgeführt werden darf.",true)
+    ASP("Ari","Ari","Das kommt gerade gelegen. Tagesanbruch sollte sicher jeden Moment kommen oder Yuki?",true)
+    ASP("yukischolar","...","...",true)
+    ASP("Ari","Ari","Ich weiß du kannst mich hören. @cr Steht da irgendwas zu möglichen Folgen?",true)
+    ASP("p2scolar","Gelehrter","Tatsächlich ja. @cr Hier steht soetwas wie: @cr Die Grenzen zur Unterwelt können sich temporär lockern und Orte an denen sich der Kreislauf dem Ende entgegenrichtet, sollen das Ende manifestieren.",true)
+    ASP("Helias","Helias","Das Ende des Kreislaufs... @cr Bei allem was wir bisher wissen würde ich davon ausgehen, dass dieser Kreislauf das Leben darstellen soll.",true)
+    ASP("Ari","Ari","Das klingt zwar alles ziemlich schlecht, aber ich denke wir sollten das Risiko eingehen. @cr Sollte diese Armee des Himmels auch nur halb so stark sein wie sie sich anhört, dann lohnt es sich allemal die Folgen auszuhalten.",true)
+    ASP("Ari","Ari","Dann sollten wir unsere Truppen so verteilen, dass wir diese Orte des Todes abdecken und uns dort verteidigen können. @cr Kerberos, Varg und die Soldaten der Stadt sollten sich ebenfalls bereithalten.",true)
+    ASP("Helias","Helias","Eine Grabstätte befindet sich innerhalb des Klosters. Ich werde persönlich für seine Verteidigung sorgen. @cr Dort wird der Ansturm am Schlimmsten sein.",true)
+    ASP("Helias","Helias","Treffe genügend Vorkehrungen und suche mich auf wenn du bereit bist, Ari. @cr Ich werde in der Zwischenzeit beten.",true)
 
     briefing.finished = function ()
-        ResearchTechnology(Technologies.GT_Library, 1)
         local NPC = {
             name = "Helias",
             callback = BriefingReToCathedral
@@ -391,7 +481,13 @@ function BriefingHeliasDario()
     local briefing = {};
     local AP, ASP = AddPages(briefing);
 
-    ASP("Helias","Helias","to be done",true)
+    ASP("Helias","Helias","Dario, ich muss zum Kloster, um ...",true)
+    ASP("Dario","Dario","Ich weiß schon bescheid. Die Gelehrten haben eure Erkenntnisse bereits geteilt.",true)
+    ASP("Helias","Helias","Und du hast nichts gegen dieses Risiko einzuwänden?",true)
+    ASP("Dario","Dario","Nicht das Geringste. @cr Um das Königreich zu retten, ist mir kein Risiko zu groß. @cr Außerdem vertraue ich auf Aris und deine Intuition.",true)
+    ASP("Helias","Helias","Dann gibt es nichts mehr zu Besprechen ich mache mich ...",true)
+    ASP("Dario","Dario","Nicht so schnell. @cr Ich komme mit. @cr Als König gehöre ich immerhin zu den wenigen geweihten Personen die ins Kloster dürfen.",true)
+    ASP("Helias","Helias","Ich verstehe. @cr Dann lasst uns direkt aufbrechen.",true)
 
     briefing.finished = function ()
         StartSimpleJob("moveHeliasAndDarioToCathedral")
@@ -416,7 +512,7 @@ function BriefingCathedralEntrance()
 	}
     AP{
 		title = "Dario",
-		text = "Das ging schneller als erwartet. König sein hat seine Vorteile. @cr Jeder erkennt mich.",
+		text = "Das ging schneller als erwartet. König zu sein hat seine Vorteile. @cr Jeder erkennt mich sofort.",
 		npc = {
             id = GetEntityId("Dario"),
             isObserved = true
@@ -441,7 +537,9 @@ function BriefingRitual()
     local briefing = {};
     local AP, ASP = AddPages(briefing);
 
-    ASP("Helias","Helias","to be done",true)
+    ASP("Helias","Helias","Bischof Markus, @cr kann ich Euch mit dieser Aufgabe betrauen?",true)
+    ASP("Bishop","Bischof Markus","Es ist mir eine Ehre. @cr Die heilige Garde wird Euch bei der Verteidigung dieses Ortes helfen. @cr Der Herr sei mit Euch Bischof Helias und König Dario",true)
+    ASP("Dario","Dario","Und mit Euch, Bischof Markus",true)
 
     briefing.finished = function ()
         bloodmoonDefense()
@@ -454,7 +552,13 @@ function BriefingAdvance()
     local briefing = {};
     local AP, ASP = AddPages(briefing);
 
-    ASP("Dario","Dario","to be done",true)
+    ASP("Dario","Dario","Wir haben es geschafft, das Ritual war ein Erfolg. @cr Aber wieso das Tageslicht wieder zum Vorschein kommt ist mir ein Rätsel.",true)
+    ASP("Yuki","Yuki","Ich habe vielleicht einige Seiten die ich in der Kathedrahle in Nevassa gefunden habe zur Anleitung hinzugefügt.",true)
+    ASP("Helias","Helias","Wie hast du? ...",true)
+    ASP("Ari","Ari","Lass gut sein Helias. Das ist doch das bestmögliche Ergebnis.",true)
+    ASP("Erec","Dario","Ja diese Armee des Himmels ist mehr als nur ein Wunder... @cr Moment ist das...",false)
+    ASP("KerberosCutscene","Kerberos","Werden wir etwa sentimental, *König*?",true)
+    ASP("Dario","Dario","Unwichtig. @cr Kerberos, Varg gebt Euren Männern auch den Befehl. @cr @cr @color:226,0,0 Wir gehen in die Offensive!",true)
 
     briefing.finished = function ()
         mopUpGathering()
@@ -552,7 +656,7 @@ function BriefingVargBase()
     local choicePage = AP {
         mc = {
             title = "Truppenhauptmann",
-            text = "Jenseits der Palisade wurde eine ziemlich große Horde Geister gesichtet. Wir können das Palisadentor nicht öffnen, weil eine so große Anzahl unsere Verteidigung drastisch schwächen könnte. @cr Wenn Ihr Euch um dieses Problem kümmern könnt, öffne ich das Tor für Euch.",
+            text = "Jenseits der Palisade im Norden wurde eine ziemlich große Horde Geister gesichtet. Wir können das Palisadentor nicht öffnen, weil eine so große Anzahl unsere Verteidigung drastisch schwächen könnte. @cr Wenn Ihr Euch um dieses Problem kümmern könnt, öffne ich das Tor für Euch.",
             position = GetPosition("general"),
             firstText = "Wir sind bereit für den Kampf!",
             secondText = "Ich brauche Bedenkzeit",
@@ -617,11 +721,123 @@ function BriefingVarg()
     StartBriefing(briefing)
 end
 
+function BriefingHeadInside()
+    local briefing = {};
+    local AP, ASP = AddPages(briefing);
+
+    ASP("Dario","Dario","Es ist aus Mary, @cr Eure Burg ist umzingelt. @cr Ihr erzählt uns besser was hier los ist!",true)
+    ASP("Mary","Mary","Dario und seine Lakaien, @cr lang ist es her und wie ich sehe habt Ihr auch meine ehemaligen Freunde mitgebracht. @cr Seid Ihr etwa auch Schoßhunde des Königs geworden?",true)
+    ASP("Varg","Varg","Pah, ich habe meine eigenen Gründe hier zu sein. @cr Und ich möchte auch wissen was hier abgeht, also raus damit!",true)
+    ASP("Mary","Mary","Schade nur, dass ich nicht in Erklärlaune bin. @cr Wachen ergreift sie!",true)
+
+    briefing.finished = function ()
+        startInsideBattle()
+        SetHostile(1,7)
+        SetHostile(4,7)
+    end
+
+    StartBriefing(briefing)
+end
+
+function BriefingInsideBattle2()
+    local briefing = {};
+    local AP, ASP = AddPages(briefing);
+
+    ASP("Ari","Ari","Du hast keine Soldaten mehr und bist selber auch nicht mehr im besten Zustand. Zeit aufzugeben.",true)
+    AP{
+        title = "Mary",
+        text = "Ich bin noch lange nicht fertig. Werdet Zeuge wie ihr von dem vernichtet werdet, was euch eigentlich beschützen sollte!",
+        npc = {
+            id = GetEntityId("Mary"),
+            isObserved = true
+        },
+        action = function ()
+            UseHeroAbility("Mary",Abilities.AbilityCircularAttack)
+            createInsideNVs()
+            local wtype = Logic.GetWeatherState()
+            Logic.AddWeatherElement(wtype, 1200, 0, NighttimeGFXSets[wtype][math.random(1, table.getn(NighttimeGFXSets[wtype]))], 1, 2)
+            Logic.CreateEffect( GGL_Effects.FXTemplarAltarEffect, GetPosition("altar").X, GetPosition("altar").Y, 2 );
+        end
+    }
+    AP{
+        title = "Mary",
+        text = "Was wieso greift ihr mich an?",
+        npc = {
+            id = GetEntityId("Mary"),
+            isObserved = true
+        },
+        action = function ()
+            SetHostile(6,7)
+        end
+    }
+    AP{
+        title = "Mary",
+        text = "Ihr solltet mir doch gehorchen!",
+        npc = {
+            id = GetEntityId("Mary"),
+            isObserved = true
+        },
+        action = function ()
+            SetHealth(GetEntityId("Mary"),0)
+        end
+    }
+    ASP("nvspawninside7","?","Wir brauchen keine lebenden Marionetten mehr. @cr Bald zieht die Dunkelheit aus ihrer tiefsten Ecke durch das ganze Land.",true)
+    ASP("Ari","Ari","Es sind Viele. @cr Lasst uns draußen neu gruppieren.",true)
+    ASP("Kerberos","Kerberos","Nein, es scheint, als würden wir nicht so schnell fliehen können. Das Tor ist zu.",true)
+    ASP("nvspawninside7","?","Heute endet eure Reise. @cr Unsere wird zu einem späteren Zeitpunkt fortgesetzt.",true)
+    ASP("Dario","Dario","Macht euch kampfbereit. @cr Wir sind stark in der Unterzahl, also kämpft mit allem was ihr habt.",true)
+    AP{
+        title = "...",
+        text = "...",
+        position = GetPosition("erecinside"),
+        action = function ()
+            DestroyEntity("Erec")
+            CreateEntity(1,Entities.PU_Hero4_Spectral,GetPosition("erecinside"),"Erec")
+            for i = 1, 2 do
+                CreateMilitaryGroup(1,Entities.PU_LeaderSword4_Spectral,12,GetPosition("swordinside" .. i))
+            end
+        end
+    }
+    ASP("erecinside","Erec","Keinen richtigen Körper zu haben, hat seine Vorteile. @cr Ehemalige Ritter des Königreichs, erweist eurem König erneut den Dienst!",true)
+    ASP("Dario","Dario","Erec, du bist es wirklich...",true)
+    ASP("Kerberos","Kerberos","Und da wird er wieder sentimental. @cr Widerlich. @cr Also dann machen wir diesen Nebelviechern die Hölle heiß. @cr Im wahrsten Sinne des Wortes.",true)
+
+    briefing.finished = function ()
+        CUtil.SetEntityDisplayName(GetEntityId("Erec"),"Erec")
+        SetHostile(1,5)
+        SetHostile(1,6)
+        SetHostile(4,5)
+        SetHostile(4,6)
+        StartSimpleJob("checkForVictoryInside")
+        controlInsideNVs()
+        DestroyEntity("Mary")
+    end
+
+    StartBriefing(briefing)
+end
+
 function BriefingVictory()
     local briefing = {};
     local AP, ASP = AddPages(briefing);
 
-    ASP("Erec","Erec","to be done",true)
+    ASP("Ari","Ari","Wir haben gesiegt. @cr Und wie es scheint sind alle noch wohlauf.",true)
+    ASP("Dario","Dario","Erec bist du es wirklich? @cr Dabei habe ich doch genau gesehen wie du ermordet wurdest all die Jahre her.",true)
+    ASP("Erec","Erec","Das hast du auch. @cr Ich bin tot.",true)
+    ASP("Erec","Erec","Jedoch öffnete sich ein Tor im Jenseits vor uns und wir sahen die Situation in der ihr euch befindet.",true)
+    ASP("Erec","Erec","All jene die euch damals gegen das Nebelvolk und Kerberos treu zur Seite standen, sind ohne zu zögern mit mir durch das Tor geschritten. @cr Es scheint als wären wir im rechten Moment gekommen.",true)
+    ASP("Kerberos","Kerberos","Könntest du mich da bitte rauslassen?",true)
+    ASP("Ari","Ari","Plötzlich tut er so als wäre nichts seine Schuld.",true)
+    ASP("Ari","Ari","Wie dem auch sei, @cr die Gestalt eben sprach von einer ausbreitenden Dunkelheit. @cr Hat wer eine Idee, was das bedeuten könnte?",true)
+    ASP("Kerberos","Kerberos","Die tiefste Ecke des Landes, die Beschreibung passt doch perfekt zu Evelance.",true)
+    ASP("Helias","Helias","Das Land des Unheils, ja. @cr Du bist doch aus Evelance geflohen mein Sohn?",true)
+    ASP("Kerberos","Kerberos","Nichts ist rührender als ein sich sorgender Vater. @cr Aber ja Evelance wurde buchstäblich überrannt",true)
+    ASP("Kerberos","Kerberos","Ich würde es gerne zurückerobern.",true)
+    if GDB.GetString("FmFSuedfang") == "1" then
+        ASP("Kerberos","Kerberos","Und außerdem hat der gute Dovbar seine Hoffnung auf Verstärkung in mich gesetzt.",true)
+    end
+    ASP("Pilgrim","Pilgrim","Mercius ist vorerst sicher. Ich hol mir noch ein Wegbier, dann können wir direkt los.",true)
+    ASP("Yuki","Yuki","Nicht nötig ich habe alles für die Reise schon vorbereitet. @cr Also dann können wir?",true)
+    ASP("Pilgrim","Pilgrim","Auch mein Bier? @cr Yuki auf dich ist immer Verlass!",true)
 
     briefing.finished = function ()
         Victory()
@@ -933,6 +1149,15 @@ function BriefingTownFarmer()
     StartBriefing(briefing)
 end
 
+function BriefingFarmerBear()
+    local briefing = {};
+    local AP, ASP = AddPages(briefing);
+
+    ASP("TownFarmer","Landwirt","Ich habe gehört am anderen Ende der Stadt haben Söldner ihr Lager aufgeschlagen. @cr @cr Gerüchten zufolgen sollen sie sogar gezähmte Bären verkaufen. @cr Komplett unglaubwürdig wenn Ihr mich fragt!",true)
+
+    StartBriefing(briefing)
+end
+
 function BriefingShagsworth()
     local briefing = {};
     local AP, ASP = AddPages(briefing);
@@ -952,7 +1177,7 @@ function BriefingShagsworth()
     ASP("Shagsworth","Shagsworth","Und was mich da erwartet hat, war jenseins dem was ich mir vorstellen konnte.",true)
     ASP("Shagsworth","Shagsworth","Die haben Trolle gebaut aus riesigen Mengen an Knochen und Fleisch. @cr Allein wenn ich daran zurückerinnere schaudert es mir am ganzen Körper.",true)
     ASP("Shagsworth","Shagsworth","Ich könnte mehr herrausfinden, Gerüchten zufolge gibt es nördlich eine ähnliche Knochengrube.",true)
-    if VARGSPOKEN == true then
+    if MapEditor_Armies[3] then
         ASP("Ari","Ari","Der Weg dahin ist frei, tu dir keinen Zwang an",true)
         ASP("Shagsworth","Shagsworth","Danke wir sehen uns dort!",true)
         briefing.finished = function ()
@@ -981,6 +1206,7 @@ function BriefingShagsworthGate()
     briefing.finished = function ()
         ReplaceEntity(GetEntityId("gatevarg2"),Entities.XD_PalisadeGate2)
         Move("VargGateKeeper","gateKeeperMove")
+        necroSidequest()
     end
 
     StartBriefing(briefing)
@@ -990,10 +1216,234 @@ function BriefingShagsworthPit()
     local briefing = {};
     local AP, ASP = AddPages(briefing);
 
-    ASP("","","",true)
+    ASP("Shagsworth","Shagsworth","Gut, dass das erledigt ist. Dieser Nekromant davorn hatte sogar noch etwas von dieser komischen Wiederbelebungsflüssigkeit.",true)
+    ASP("Ari","Ari","Und was willst du damit jetzt genau erreichen?",true)
+    ASP("Shagsworth","Shagsworth","Sehe zu und staune!",true)
 
     briefing.finished = function()
+        summonBonePit()
+    end
 
+    StartBriefing(briefing)
+end
+
+function BriefingBonePitMissing()
+    local briefing = {};
+    local AP, ASP = AddPages(briefing);
+
+    ASP("Shagsworth","Shagsworth","Das war jetzt nicht das was ich mir vorgestellt habe.",true)
+    ASP("Ari","Ari","Möchte das was du geplant hast uns auch töten?",true)
+    ASP("Shagsworth","Shagsworth","Irgendwas fehlt noch was kann es denn sein?",true)
+    ASP("Shagsworth","Shagsworth","Ah ich habs, ich brauche einen passenden Schädel. Das muss es sein!",true)
+    ASP("Ari","Ari","Du sprichst in Rätseln.",true)
+    ASP("Shagsworth","Shagsworth","Ich brauche einen großen Schädel, am Besten von einem Stier oder Ähnlichem.",true)
+    ASP("Ari","Ari","Wenns hilft...",true)
+
+    briefing.finished = function()
+        StartSimpleJob("checkForAnimalBone")
+    end
+
+    StartBriefing(briefing)
+end
+
+function BriefingShagsworthTroll()
+    local briefing = {};
+    local AP, ASP = AddPages(briefing);
+    local pos = GetPosition("bonepit")
+    local bone = Logic.CreateEntity(Entities.XD_BoneAnimal6,pos.X,pos.Y,0,1)
+
+    ASP("bonepit","Shagsworth","Der ist perfekt, jetzt seht zu und staunt *erneut*",false)
+    AP{
+        title = "Shagsworth",
+        text = "Es lebt! @cr Das wollte ich immer schon mal sagen.",
+        position = pos,
+        action = function ()
+            DestroyEntity(bone)
+            Logic.CreateEffect(GGL_Effects.FXKalaPoison,pos.X,pos.Y)
+            CreateMilitaryGroup(1, Entities.CU_Evil_Troll1, 0, pos, "trollplayer")
+            SetEntitySize(GetEntityId("trollplayer"), 6)
+        end
+    }
+    ASP("Shagsworth","Shagsworth","Stellt sich heraus man braucht nur Fleisch, passende Knochen und die stinkende Wunderflüssigkeit hier. @cr Macht mit dem Troll was Ihr meint ich werde jetzt weiter an dem Gift forschen, vielleicht kann es uns helfen.",true)
+    ASP("Ari","Ari","Ich hätte nicht erwartet, dass du soetwas hinbekommen würdest. @cr Gut gemacht.",true)
+    ASP("Shagsworth","Shagsworth","*Ein Lob von der Königin höchstpersönlich! Das muss der beste Tag meines Lebens sein.*",true)
+
+    StartBriefing(briefing)
+end
+
+function BriefingCaptainAnimalIsland()
+    local briefing = {};
+    local AP, ASP = AddPages(briefing);
+
+    ASP("captainmaingate","Kommandant des Haupttors","Ich habe ein Anliegen, Lord Pilgrim auf ein Wort?",true)
+    ASP("Pilgrim","Pilgrim","Aber klar doch was kann ich für Euch tun?",true)
+    ASP("islandcamp2","Kommandant des Haupttors","Als wir angegriffen wurden, befand sich ein Forschungstrupp noch draußen auf einer Halbinsel. @cr Sie leider haben etwas vorschnell die Brücke gesprengt und Gebirgspfad mit Felstrümmern zu blockiert. @cr Dadurch gestaltet sich ihre Rettung natürlich als schwierig.",false)
+    ASP("Pilgrim","Pilgrim","Auf was ist dieser Forschungstrupp denn spezialisiert?",true)
+    ASP("captainmaingate","Kommandant des Haupttors","Auf exotische Tiere die es hinter den Mauern von Mercius nicht gibt.",true)
+    ASP("Pilgrim","Pilgrim","Dann sollten sie keine Nahrungsprobleme haben, exotische Tiere hin oder her.",true)
+    ASP("captainmaingate","Kommandant des Haupttors","Da mögt Ihr recht haben, aber wir haben ein anderes Problem.",true)
+    ASP("stoneView","Kommandant des Haupttors","Der Gegner scheint die Felsen wohl langsam aber sicher zu beseitigen. @cr Sollte die Barriere zerstört werden, sind sowohl die Forscher als auch deren Forschungen Geschichte.",false)
+    ASP("Pilgrim","Pilgrim","Ich verstehe schon, wir können die Armen doch kaum ihrem Schicksal überlassen. @cr Was kann ich tun?",true)
+    ASP("captainmaingate","Kommandant des Haupttors","Baut die zerstörte Brücke wieder auf und sorgt dafür, dass die Forscher entkommen können. @cr Wir können dafür etwas aus dem Tor herrauskommen, das wird aber nicht ganz Verlustfrei. @cr Gebt mir deshalb Bescheid, wenn Ihr bereit seid.",true)
+    ASP("captainmaingate","Kommandant des Haupttors","Damit eure Siedler nicht durch die ganze Stadt laufen müssen gebe ich Euch die Baupläne für eine Gemüseplantage. @cr Siedler kommen damit wie aus einem Dorfzentrum schneller zum Einsatzort.",true)
+
+    briefing.finished = function()
+        ResearchTechnology(Technologies.B_Grange,1)
+        Explore.Show("blockedpath",GetPosition("stoneView"),1000)
+        Explore.Show("islandExplore",GetPosition("islandView"),2000)
+        CreateNPC {
+            name = "captainmaingate",
+            callback = BriefingCaptainAnimalIslandStart
+        }
+    end
+
+    StartBriefing(briefing)
+end
+
+function BriefingCaptainAnimalIslandStart()
+    local briefing = {};
+    local AP = AddPages(briefing);
+
+    local choicePage = AP {
+        mc = {
+            title = "Kommandant des Haupttors",
+            text = "Soll ich meine Truppen in Bewegung setzten?",
+            position = GetPosition("captainmaingate"),
+            firstText = "Ja wir sind bereit.",
+            secondText = "Nein, etwas Geduld",
+            firstSelected = 2,
+            secondSelected = 4
+        }
+    }
+    local page2 = AP {
+        title = "Kommandant des Haupttors",
+        text = "Gut, gebt mir Bescheid, wenn Ihr fertig seid.",
+        position = GetPosition("captainmaingate"),
+    }
+    local page3 = AP()
+    local page4 = AP {
+        title = "Kommandant des Haupttors",
+        text = "Alles klar, besser wir riskieren nicht zu viel.",
+        position = GetPosition("captainmaingate"),
+    }
+
+    briefing.finished =
+    function()
+        if GetSelectedBriefingMCButton( choicePage ) == 1 then
+            StartSimpleJob("checkForBridge")
+            MapEditor_Armies[2].armies[GetEntityId("stablemiddle")].defensiveArmies.baseDefenseRange = MapEditor_Armies[2].armies[GetEntityId("stablemiddle")].defensiveArmies.baseDefenseRange + 5000
+            MapEditor_Armies[2].armies[GetEntityId("archerymiddlebottom")].defensiveArmies.baseDefenseRange = MapEditor_Armies[2].armies[GetEntityId("archerymiddlebottom")].defensiveArmies.baseDefenseRange + 5000
+            MapEditor_Armies[2].armies[GetEntityId("archerymiddletop")].defensiveArmies.baseDefenseRange = MapEditor_Armies[2].armies[GetEntityId("archerymiddletop")].defensiveArmies.baseDefenseRange + 5000
+            MapEditor_Armies[2].armies[GetEntityId("barracksmiddle")].defensiveArmies.baseDefenseRange = MapEditor_Armies[2].armies[GetEntityId("barracksmiddle")].defensiveArmies.baseDefenseRange + 7000
+            local NPC = {
+                name = "captainmaingate",
+                callback = BriefingCaptainAnimalIslandEnd
+            }
+            CreateNPC(NPC)
+        else
+            local NPC = {
+                name = "captainmaingate",
+                callback = BriefingCaptainAnimalIslandStart
+            }
+            CreateNPC(NPC)
+        end
+    end
+
+    StartBriefing(briefing)
+end
+
+function BriefingCaptainAnimalIslandEnd()
+    local briefing = {};
+    local AP = AddPages(briefing);
+
+    local choicePage = AP {
+        mc = {
+            title = "Kommandant des Haupttors",
+            text = "Seid Ihr fertig?",
+            position = GetPosition("captainmaingate"),
+            firstText = "Ja, wir können zurück.",
+            secondText = "Nein, etwas Geduld",
+            firstSelected = 2,
+            secondSelected = 4
+        }
+    }
+    local page2 = AP {
+        title = "Kommandant des Haupttors",
+        text = "Sehr gut, wir ziehen uns ins Tor zurück.",
+        position = GetPosition("captainmaingate"),
+    }
+    local page3 = AP()
+    local page4 = AP {
+        title = "Kommandant des Haupttors",
+        text = "Beeilt Euch bitte.",
+        position = GetPosition("captainmaingate"),
+    }
+
+    briefing.finished =
+    function()
+        if GetSelectedBriefingMCButton( choicePage ) == 1 then
+            MapEditor_Armies[2].armies[GetEntityId("stablemiddle")].defensiveArmies.baseDefenseRange = MapEditor_Armies[2].armies[GetEntityId("stablemiddle")].defensiveArmies.baseDefenseRange - 5000
+            MapEditor_Armies[2].armies[GetEntityId("archerymiddlebottom")].defensiveArmies.baseDefenseRange = MapEditor_Armies[2].armies[GetEntityId("archerymiddlebottom")].defensiveArmies.baseDefenseRange - 5000
+            MapEditor_Armies[2].armies[GetEntityId("archerymiddletop")].defensiveArmies.baseDefenseRange = MapEditor_Armies[2].armies[GetEntityId("archerymiddletop")].defensiveArmies.baseDefenseRange - 5000
+            MapEditor_Armies[2].armies[GetEntityId("barracksmiddle")].defensiveArmies.baseDefenseRange = MapEditor_Armies[2].armies[GetEntityId("barracksmiddle")].defensiveArmies.baseDefenseRange - 7000
+        else
+            local NPC = {
+                name = "captainmaingate",
+                callback = BriefingCaptainAnimalIslandEnd
+            }
+            CreateNPC(NPC)
+        end
+    end
+
+    StartBriefing(briefing)
+end
+
+function BriefingIslandThief()
+    local briefing = {};
+    local AP, ASP = AddPages(briefing);
+
+    ASP("islandthief","Zwielichtiger Forscher","Wir haben es eilig also halte ich mich kurz.",true)
+    ASP("chestgoods","Zwielichtiger Forscher","Meine Forschungsnotizen sind im Gehege der gefährlichen Tiere gelandet und ich bekomme sie nicht mehr unbeschadet herraus.",false)
+    ASP("islandthief","Zwielichtiger Forscher","Bringt mir meine Sachen, aber sorgt dafür das die Tiere überleben. @cr Wenn der Ansturm hier vorbei ist, möchte ich die weiter untersuchen!",true)
+    ASP("fenceanimals1","Zwielichtiger Forscher","Schließt dort den Zaun auf, dann könnt Ihr ins Gehege.",true)
+
+    briefing.finished = function()
+        animalCageQuest()
+    end
+
+    StartBriefing(briefing)
+end
+
+function BriefingIslandThiefBringBack()
+    local fenceEntity = ReplaceEntity(GetEntityId("fenceanimals1"),Entities.XD_IronGrid2)
+    SetEntityName(fenceEntity,"fenceanimals1")
+    local animalCount = 0
+    local pos = GetPosition("animalcage")
+    for i = 1, 6 do
+        if not IsDead("a" .. i) then
+            pos.X = pos.X + math.random(-600,600)
+            pos.Y = pos.Y + math.random(-600,600)
+            SetPosition("a"..i,pos)
+            animalCount = animalCount + 1
+        end
+    end
+    local briefing = {};
+    local AP, ASP = AddPages(briefing);
+
+    if animalCount == 6 then
+        ASP("islandthief","Zwielichtiger Forscher","Ihr habt es geschafft ohne eine meiner Tiere zu töten. @cr Das verlangt nach einer saftigen Belohnung. @cr Hier einige Premiumlederrüstungen von exotischen Tieren und etwas Silber.",true)
+    else
+        ASP("islandthief","Zwielichtiger Forscher","Meine Tiere... Ihr habt meine Sachen zwar gefunden, aber ich habe Euch doch extra angewiesen meine Tiere in Ruhe zu lassen. @cr Hier nehmt ein paar meiner Premiumlederrüstungen von exotischen Tieren.",true)
+    end
+    briefing.finished = function()
+        if animalCount == 6 then
+            Logic.AddToPlayersGlobalResource(1,ResourceType.Silver,200)
+        end
+        ResearchTechnology(Technologies.T_HeroicArmor,1)
+        ResearchTechnology(Technologies.T_HeroicArmor,3)
+        ResearchTechnology(Technologies.T_HeroicArmor,4)
+        Move("islandthief",GetPosition("islandscholarmeetup"))
+        Explore.Hide("islandExplore")
     end
 
     StartBriefing(briefing)

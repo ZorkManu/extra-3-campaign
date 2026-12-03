@@ -25,6 +25,8 @@ Difficulty = 2
 -- This function is called from main script to initialize the diplomacy states
 function InitDiplomacy()
     SetPlayerName(2, "Mercius")
+    SetPlayerName(5, "Geistertruppen")
+    SetPlayerName(6, "Nebelvolk")
     for i = 1, 4 do
         SetFriendly(1, i)
         SetHostile(i, 5)
@@ -46,14 +48,14 @@ function InitTechnologies()
     ResearchTechnology( Technologies.B_Mercenary, 1 )
     ResearchTechnology( Technologies.T_BanditCulture, 1)
     --ForbidTechnology( Technologies.GT_GearWheel, 1 )
-    ForbidTechnology( Technologies.GT_ChainBlock, 1 )
-    ForbidTechnology( Technologies.GT_Architecture, 1 )
+    --ForbidTechnology( Technologies.GT_ChainBlock, 1 )
+    --ForbidTechnology( Technologies.GT_Architecture, 1 )
     --ForbidTechnology( Technologies.GT_StandingArmy, 1 )
     --ForbidTechnology( Technologies.GT_Tactics, 1 )
     ForbidTechnology( Technologies.GT_Strategies, 1 )
     --ForbidTechnology( Technologies.GT_Trading, 1 )
-    ForbidTechnology( Technologies.GT_Printing, 1 )
-    ForbidTechnology( Technologies.GT_Library, 1 )
+    --ForbidTechnology( Technologies.GT_Printing, 1 )
+    --ForbidTechnology( Technologies.GT_Library, 1 )
     --ForbidTechnology( Technologies.GT_Alloying, 1 )
     ForbidTechnology( Technologies.GT_Metallurgy, 1 )
     --ForbidTechnology( Technologies.GT_Chemistry, 1 )
@@ -63,7 +65,7 @@ function InitTechnologies()
     ForbidTechnology( Technologies.UP2_Headquarter, 1 )
     ForbidTechnology( Technologies.T_MakeSummer, 1 )
     ForbidTechnology( Technologies.T_MakeRain, 1 )
-
+    ResearchTechnology(Technologies.T_HeroicShoes, 1)
 end
 
 --++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
@@ -77,12 +79,14 @@ end
 -- This function is called on game start you should setup your weather periods here
 function InitWeather()
 	AddPeriodicNight(10)
-    --AddPeriodicRain(40)
 end
 
 --++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 -- This function is called on game start and after save game to initialize player colors
 function InitPlayerColorMapping()
+    XGUIEng.SetText(""..
+    "TopMainMenuTextButton", " @cr @cr @cr @cr @cr @color:255,255,30 Schlacht um Mercius " ..
+    " @cr ".. DiffLVLToString(gvDiffLVL) .. " @cr @color:15,64,255 von ZorkManu")
     Display.SetPlayerColorMapping(2,4)
     Display.SetPlayerColorMapping(3,2)
     Display.SetPlayerColorMapping(4,12)
@@ -262,9 +266,9 @@ function FirstMapAction()
     end
 
     local mercTent = GetEntityId("mercTent")
-    Logic.AddMercenaryOffer(mercTent, Entities.CU_VeteranMajor, 2, ResourceType.Silver, 100)
-    Logic.AddMercenaryOffer(mercTent, Entities.CU_AggressiveBear1, 10, ResourceType.Gold, 1000)
-    Logic.AddMercenaryOffer(mercTent, Entities.PU_LeaderRifle2, 2, ResourceType.Gold, 1000, ResourceType.Sulfur, 500)
+    Logic.AddMercenaryOffer(mercTent, Entities.CU_VeteranMajor, 1, ResourceType.Silver, 100)
+    Logic.AddMercenaryOffer(mercTent, Entities.CU_AggressiveBear1, 5, ResourceType.Gold, 700)
+    Logic.AddMercenaryOffer(mercTent, Entities.PU_LeaderRifle2, 1, ResourceType.Gold, 1000, ResourceType.Sulfur, 500)
     local mercTent2 = GetEntityId("mercTent2")
     Logic.AddMercenaryOffer(mercTent2, Entities.PU_Serf, 99, ResourceType.Gold, 60)
 

@@ -1,28 +1,21 @@
-Belagerungsphase: Siege Trolle Sp6 die nur die Tore angreifen
-Ritual mit Helias, Erecs Truppen Sp8 (gelb)
+Belagerungsphase: Siege Trolle Sp6, die nur die Tore angreifen
 Recruitertruppen gehen rüber zu mauern und bemannen
-GANZ WICHTIG, Texte für Uni wegen Mission 1 nicht vergessen
-Knochengrube Troll beschwören um zu SP2
-Evtl Briefing Tipp zum rushen
-Sidequest Kult in der Stadt (Evtl kleine Krimiquest Nebelvolk ID hier als Gegner benutzen und temporär mit türkis auf Allied setzen) Ari hier Tarnfähigkeit benutzen lassen
-Sidequest Außerhalb der Stadt neben Kriegszonen
-Endboss innerhalb der Endburg mit eskalierendem Ritual (Ein Erebos tötet Mary)
+Sidequest Kult in der Stadt (Evtl kleine Krimiquest Nebelvolk ID hier als Gegner benutzen und temporär mit türkis auf Allied setzen)Ari hier Tarnfähigkeit benutzen lassen
 
 TODO:
 - Kerberos für den Fall dass 0 Bewohnern geholfen wurde (vllt Kardinel zusätzlich als failsave)
 - Torentity + negative Konsequenz
 - Sidequest Katapult evtl überdenken, dass KI die bekommt
 - NekroSpawn
-- Lkav Armee zweites Mitteltor
 - Bessere Hints für das Öffnen der Tore
-- Bessere Notes für Techs
-- StartSummer vor Blutmond
-- Varg Silbermine Briefing Warnung für Schwerterbase rechts
 - Kohle für Eisen benutzen Mercius
 - Am Ende Lanes beachten
-- Silberinsel verändern
 - Ghost Recruiter zu pinken Recruitern
 - SearchPos unten Army
+- Kala icon bei kampfquest
+- Endarmee fixen mit Targeting
+- Questmarker Nekroquest
+- Cutscenes, Missionlog
 
 GENERELL:
 CheckForBetterTarget
@@ -33,19 +26,11 @@ für die Entschärfung von KI Targeting in ALLEN Maps
 Pilgrim Kanone wieder neben Gegner placen lassen
 
 
-fehlende Technologien:
-- Buchdruck
-- Taktiken
-- Chemie
-- Gezogener Lauf (von Drake)
-- Heldentechs
-
 Fixes:
-- potentiell woodcutter stuck bei den toren
-- wenn fahrender händler stirbt, gibts keinen ersatz, weil tor zu
-- Kerberos Armee bleibt zuhause stehen
-- Nevelvolk anfangswellen evtl Erebosminions
-- Gebäudewiederaufbauen Barracks/Archery usw
+- Gebäudewiederaufbauen Barracks/Archery usw (rebuildbug mit rein)
+- Blutmond Wetterefekte funktionieren nach laden nicht mehr
 
 TO Test:
-- Yuki nach Blutmond
+- Woodcutter respwan nach baumfällen
+- Kerberos Armee bleibt zu Hause stehen
+- potenziell woodcutter stuck bei den toren

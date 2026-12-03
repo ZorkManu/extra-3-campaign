@@ -396,6 +396,25 @@ function Overrides()
         end
     end
         -------------------------------------------------------------------------------------------------------------------------------------------------------------------
+    AITroopGenerator_CleanupDeadArmyLeaders = function(_group)
+        for i = table.getn(_group.IDs), 1, -1 do
+            local id = _group.IDs[i]
+            if not Logic.IsEntityAlive(id) then
+                local data = _group[id]
+                if data then
+                    if data.TriggerID then
+                        Trigger.UnrequestTrigger(data.TriggerID)
+                    end
+                    if data.IdleCheck then
+                        Trigger.UnrequestTrigger(data.IdleCheck)
+                    end
+                end
+                _group[id] = nil
+                table.remove(_group.IDs, i)
+            end
+        end
+    end
+
     ---@param _army table army table
     ---@return boolean
     AITroopGenerator_IsAtTroopLimit = function(_army)
@@ -403,9 +422,12 @@ function Overrides()
         local maxstrength = 0
         for i in pairs(_army.armies) do
             if _army.armies[i].patrolArmies then
+                AITroopGenerator_CleanupDeadArmyLeaders(_army.armies[i].patrolArmies)
                 numtroops = numtroops + table.getn(_army.armies[i].patrolArmies.IDs)
                 maxstrength = maxstrength + _army.armies[i].patrolArmies.strength
             end
+            AITroopGenerator_CleanupDeadArmyLeaders(_army.armies[i].offensiveArmies)
+            AITroopGenerator_CleanupDeadArmyLeaders(_army.armies[i].defensiveArmies)
             numtroops = numtroops + table.getn(_army.armies[i].offensiveArmies.IDs) + table.getn(_army.armies[i].defensiveArmies.IDs)
             maxstrength = maxstrength + _army.armies[i].offensiveArmies.strength + _army.armies[i].defensiveArmies.strength
         end
@@ -418,9 +440,12 @@ function Overrides()
         local numtroops = 0
         local maxstrength = 0
         if _army.armies[_buildingId].patrolArmies then
+            AITroopGenerator_CleanupDeadArmyLeaders(_army.armies[_buildingId].patrolArmies)
             numtroops = numtroops + table.getn(_army.armies[_buildingId].patrolArmies.IDs)
             maxstrength = maxstrength + _army.armies[_buildingId].patrolArmies.strength
         end
+        AITroopGenerator_CleanupDeadArmyLeaders(_army.armies[_buildingId].offensiveArmies)
+        AITroopGenerator_CleanupDeadArmyLeaders(_army.armies[_buildingId].defensiveArmies)
         numtroops = numtroops + table.getn(_army.armies[_buildingId].offensiveArmies.IDs) + table.getn(_army.armies[_buildingId].defensiveArmies.IDs)
         maxstrength = maxstrength + _army.armies[_buildingId].offensiveArmies.strength + _army.armies[_buildingId].defensiveArmies.strength
         return numtroops >= maxstrength
@@ -674,12 +699,21 @@ ManualControl_AttackTarget = function(_player, _armyId, _id, _type, _target, _bu
 		tabname = ArmyTable[_player][_armyId]
 		range = tabname.rodeLength
 	end
-	pos = GetPosition(_id)
-	newtarget = CheckForBetterTarget(_id, _target or (tabname[_id] and tabname[_id].currenttarget), nil)
-		or GetNearestEnemyInRange(_player, tabname.enemySearchPosition or pos, range - GetDistance(pos, tabname.enemySearchPosition or tabname.position))
-		or GetNearestTarget(_player, _id)
 
 	tabname[_id] = tabname[_id] or {}
+	if _target and not Logic.IsEntityAlive(_target) then
+		_target = nil
+	end
+	if tabname[_id].currenttarget and not Logic.IsEntityAlive(tabname[_id].currenttarget) then
+		tabname[_id].currenttarget = nil
+	end
+
+	pos = GetPosition(_id)
+	newtarget = CheckForBetterTarget(_id, _target or tabname[_id].currenttarget, nil)
+	if not newtarget or newtarget <= 0 or not Logic.IsEntityAlive(newtarget) then
+		newtarget = GetNearestEnemyInRange(_player, tabname.enemySearchPosition or pos, range - GetDistance(pos, tabname.enemySearchPosition or tabname.position))
+			or GetNearestTarget(_player, _id)
+	end
 
 	IsMelee = (Logic.IsEntityInCategory(_id, EntityCategories.Melee) == 1)
 	IsAntiBuildingCannon = (gvAntiBuildingCannonsRange[etype] ~= nil)
@@ -891,6 +925,30 @@ end
                 end
             end
         end
+        if MapEditor_Armies and MapEditor_Armies[player] and MapEditor_Armies[player].armies then
+            for armyId, army in pairs(MapEditor_Armies[player].armies) do
+                for _, armyType in ipairs({"patrolArmies", "defensiveArmies", "offensiveArmies"}) do
+                    local group = army[armyType]
+                    local tpos = group and group.IDs and table_findvalue(group.IDs, _OldID) or 0
+                    if tpos ~= 0 then
+                        local data = group[_OldID]
+                        if data then
+                            if data.TriggerID then
+                                Trigger.UnrequestTrigger(data.TriggerID)
+                            end
+                            if data.IdleCheck then
+                                Trigger.UnrequestTrigger(data.IdleCheck)
+                            end
+                        end
+                        group.IDs[tpos] = _NewID
+                        group[_NewID] = data or {}
+                        group[_OldID] = nil
+                        group[_NewID].TriggerID = Trigger.RequestTrigger(Events.LOGIC_EVENT_ENTITY_DESTROYED, "", "AITroopGenerator_RemoveLeader", 1, {}, {player, _NewID, armyType, armyId})
+                        group[_NewID].IdleCheck = Trigger.RequestTrigger(Events.LOGIC_EVENT_EVERY_SECOND, "", "AITroopGenerator_CheckForIdle", 1, {}, {player, _NewID, armyType, armyId})
+                    end
+                end
+            end
+        end
     
         GameCallback_GUI_EntityIDChangedOrig(_OldID, _NewID)
     end
@@ -969,6 +1027,33 @@ end
                 end
             end
             return true
+        end
+    end
+    RemoveCurrentTargetData = function(_playerID)
+        if ArmyTable and ArmyTable[_playerID] then
+            for k, v in pairs(ArmyTable[_playerID]) do
+                for k2, v2 in pairs(v) do
+                    if type(k2) == "number" then
+                        v2.currenttarget = nil
+                    end
+                end
+            end
+        end
+        if MapEditor_Armies and MapEditor_Armies[_playerID] then
+            for i, j in pairs(MapEditor_Armies[_playerID]) do
+                if type(j) == "table" and j.defensiveArmies then
+                    for k, v in pairs(MapEditor_Armies[_playerID][i].defensiveArmies) do
+                        if type(k) == "number" then
+                            v.currenttarget = nil
+                        end
+                    end
+                    for k, v in pairs(MapEditor_Armies[_playerID][i].offensiveArmies) do
+                        if type(k) == "number" then
+                            v.currenttarget = nil
+                        end
+                    end
+                end
+            end
         end
     end
 end

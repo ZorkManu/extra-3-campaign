@@ -59,6 +59,9 @@ end
 --++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
 -- This function is called on game start and after save game to initialize player colors
 function InitPlayerColorMapping()
+	XGUIEng.SetText(""..
+	"TopMainMenuTextButton", " @cr @cr @cr @cr @cr @color:255,255,30 Alte Fehden neue Chancen " ..
+	" @cr ".. DiffLVLToString(gvDiffLVL) .. " @cr @color:15,64,255 von ZorkManu")
     Display.SetPlayerColorMapping(1,2)
     Display.SetPlayerColorMapping(2,1)
 	Display.SetPlayerColorMapping(3,13)

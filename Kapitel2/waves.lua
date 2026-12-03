@@ -162,7 +162,8 @@ function BigWave6()
                 LastTimePositionUpdated = 0
             },
             PatrolPoints = PatrolPoints,
-            arrived = 0
+            arrived = 0,
+            enemySearchPosition = GetPosition("village2")
         }
     
         SetupArmy(Armies[CONST_ARMY_INDEX])
@@ -199,7 +200,8 @@ function BigWave6()
                 LastTimePositionUpdated = 0
             },
             PatrolPoints = PatrolPoints,
-            arrived = 0
+            arrived = 0,
+            enemySearchPosition = GetPosition("village2")
         }
     
         SetupArmy(Armies[CONST_ARMY_INDEX])
@@ -307,7 +309,8 @@ function createWaveP5()
             LastTimePositionUpdated = 0
         },
         PatrolPoints = PatrolPoints,
-        arrived = 0
+        arrived = 0,
+        enemySearchPosition = GetPosition("fleeingsp5")
     }
 
     SetupArmy(Armies[CONST_ARMY_INDEX])
@@ -339,7 +342,8 @@ function createWaveP5()
             LastTimePositionUpdated = 0
         },
         PatrolPoints = PatrolPoints,
-        arrived = 0
+        arrived = 0,
+        enemySearchPosition = GetPosition("fleeingsp5")
     }
 
     SetupArmy(Armies[CONST_ARMY_INDEX])
@@ -428,7 +432,8 @@ function createWaveP6()
             LastTimePositionUpdated = 0
         },
         PatrolPoints = PatrolPoints,
-        arrived = 0
+        arrived = 0,
+        enemySearchPosition = GetPosition("village2")
     }
 
     SetupArmy(Armies[CONST_ARMY_INDEX])
@@ -461,7 +466,8 @@ function createWaveP6()
             LastTimePositionUpdated = 0
         },
         PatrolPoints = PatrolPoints,
-        arrived = 0
+        arrived = 0,
+        enemySearchPosition = GetPosition("village2")
     }
 
     SetupArmy(Armies[CONST_ARMY_INDEX])
@@ -553,7 +559,8 @@ function createWaveP2()
             LastTimePositionUpdated = 0
         },
         PatrolPoints = PatrolPoints,
-        arrived = 0
+        arrived = 0,
+        enemySearchPosition = GetPosition("fleeingsp2")
     }
 
     SetupArmy(Armies[CONST_ARMY_INDEX])
@@ -585,7 +592,8 @@ function createWaveP2()
             LastTimePositionUpdated = 0
         },
         PatrolPoints = PatrolPoints,
-        arrived = 0
+        arrived = 0,
+        enemySearchPosition = GetPosition("fleeingsp2")
     }
 
     SetupArmy(Armies[CONST_ARMY_INDEX])

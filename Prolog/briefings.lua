@@ -395,7 +395,7 @@ function BriefingPostAttack()
     }
     local page3 = AP {
         title = "Schwarz",
-        text = "G… Geister? Also bitte, ich hab ja schon viel gesehen, aber Geister?! Die spuken doch nur in Tavernen, wenn der Wein schlecht ist… oder?",
+        text = "G… Geister? Also bitte, ich hab ja schon viel gesehen, aber Geister?! Und sollte es nicht längst wieder zum Morgen dämmern? Wir kämpfen hier schon die ganze Nacht!",
         position = GetPosition("Schwarz")
     }
     local page4 = AP {

@@ -5,8 +5,10 @@ GATEOPEN = {
 }
 TICK = 0
 TROLLWAVE = 1
+INSIDE = false
 
 function reachCastleQuest()
+    initDestructionTroll()
     StartSimpleJob("checkForCastle")
 end
 
@@ -117,6 +119,8 @@ function checkForKerberosBase()
     BriefingKerberos()
     createPlayer4()
     StartSimpleJob("checkNearKerberos")
+    local bridge = ReplaceEntity( GetEntityId("bridgekerb"), Entities.PB_DrawBridgeClosed2)
+    SetEntityName(bridge, "bridgekerb")
     return true
 end
 
@@ -141,7 +145,11 @@ function woodCutterJob()
 		GUI.DestroyMinimapPulse(GetPosition("WoodCutterSpawn").X, GetPosition("WoodCutterSpawn").Y)
 	end, false)
     CreateMilitaryGroup(2, Entities.CU_BanditLeaderSword1, 0, pos, "WoodCutter")
-    StartSimpleJob("moveWoodCutter")
+    if GATEOPEN[1] == false then
+        StartSimpleJob("moveWoodCutterBack")
+    else
+        StartSimpleJob("moveWoodCutter")
+    end
 end
 
 function moveWoodCutter()
@@ -178,16 +186,16 @@ function woodCutterReturnJob()
 end
 
 function moveWoodCutterBack()
-    if IsDead("WoodCutter") and (GATEOPEN[1] == true or GATEOPEN[2] == true or GATEOPEN[3] == true) then
+    if IsDead("WoodCutter") and (GATEOPEN[1] or GATEOPEN[2] or GATEOPEN[3]) then
         StartCountdown(20, woodCutterJob, false)
         return true
     end
     local gate, gateText, gateId
-    if GATEOPEN[1] == true then
+    if GATEOPEN[1] then
         gate = "bottomgate"
         gateText = "untere Tor"
         gateId = 1
-    elseif GATEOPEN[2] == true then
+    elseif GATEOPEN[2] then
         gate = "frontgate"
         gateText = "mittlere Tor"
         gateId = 2
@@ -205,14 +213,16 @@ function checkForWoodCutter(_gate,_gateText,_gateId)
         GATEOPEN[_gateId] = false
         Message("Das " ..  _gateText .. " wird geschlossen!")
         if _gate == "bottomgate" then
-            Redeploy(BKArmies["Advance"], GetPosition("bottomgate"))
-            Redeploy(BKArmies["Defend"], GetPosition("bottomgate"))
+            --Redeploy(BKArmies["Advance"], GetPosition("bottomgate"))
+            --Redeploy(BKArmies["Defend"], GetPosition("bottomgate"))
             DestroyAITroopGenerator(BKArmies["Advance"])
             DestroyAITroopGenerator(BKArmies["Defend"])
         end
         if _gate == "bottomgate" then
             StartCountdown(80, function ()
                 closeGate("bottomgate")
+                local bridge = ReplaceEntity( GetEntityId("bridgekerb"), Entities.XD_DrawBridgeOpen2)
+                SetEntityName(bridge, "bridgekerb")
             end, true)
         elseif _gate == "frontgate" then
             StartCountdown(20, function ()
@@ -250,14 +260,14 @@ function closeGate(_gate)
 end
 
 function safeVillage()
+    DestroyNPC{name="captainmaingate"}
+    for i = 1,4 do
+        CreateMilitaryGroup(6,Entities.CU_Evil_Queen,0,GetPosition("necrosp" .. i),"necro" .. i)
+        CUtil.SetEntityDisplayName(GetEntityId("necro" .. i),"Nekromant")
+    end
     createClosedArmies()
     GUI.DestroyMinimapPulse(GetPosition("BigTree").X,GetPosition("BigTree").Y)
     AllowTechnology( Technologies.UP2_Headquarter, 1 )
-    AllowTechnology( Technologies.GT_Architecture, 1 )
-    for i in pairs(MapEditor_Armies[2].armies) do
-        MapEditor_Armies[2].armies[i].defensiveArmies.rodeLength = 20000
-        MapEditor_Armies[2].armies[i].defensiveArmies.baseDefenseRange = 20000
-    end
     --MapEditor_Armies[4].armies[1].offensiveArmies.enemySearchPosition = GetPosition("KerberosVillageMiddle")
     --spawnInSiegeTrolls() TODO
     for i = 1, 3 do
@@ -323,6 +333,49 @@ function mopUpGathering()
     DestroyEntity("VargCutscene")
     DestroyEntity("YukiCutscene")
     DestroyEntity("KardinelCutscene")
+end
+
+function necroQuest()
+    for i = 1, 4 do
+        Trigger.RequestTrigger(Events.LOGIC_EVENT_EVERY_SECOND, "", "activateNecro", 1, {}, {i})
+    end
+end
+
+function activateNecro(_necroId)
+    if Counter.Tick2("activateNecro" .. _necroId, _necroId * 5) then
+        Trigger.RequestTrigger(Events.LOGIC_EVENT_EVERY_SECOND, "", "controlNecroQuest", 1, {}, {_necroId})
+        return true
+    end
+end
+
+function controlNecroQuest(_necroId)
+    if IsDead("necro" .. _necroId) then
+        return true
+    end
+    UseNecroAbility("necro" .. _necroId)
+end
+
+function nearWell()
+    if IsNear("poisonedwell","Ari",400) or IsNear("poisonedwell","Pilgrim",400) then
+        DestroyEntity("wellspark")
+        Message("Ari: Wir haben das Gift, schnell zurück in die Sicherheit der Mauern.")
+        CreateNPC {
+            name = "gateCaptain",
+            callback = BriefingCloseGateAgain
+        }
+        return true
+    end
+end
+
+function closeDoorAgain()
+    for i = 1, 10 do
+        DestroyEntity("necro" .. i)
+    end
+    for i = 1, 2 do
+        local gate = ReplaceEntity( GetEntityId("uppergate" .. i), Entities.XD_WallStraightGate_Closed)
+        SetEntityName(gate, "uppergate" .. i)
+    end
+    GATEOPEN[3] = false
 end
 
 function spawnInSiegeTrolls()
@@ -407,6 +460,10 @@ function nearBishop()
 end
 
 function bloodmoonDefense()
+    for i in pairs(MapEditor_Armies[2].armies) do
+        MapEditor_Armies[2].armies[i].defensiveArmies.rodeLength = 20000
+        MapEditor_Armies[2].armies[i].defensiveArmies.baseDefenseRange = 20000
+    end
     ChangePlayer("Dario",1)
     ChangePlayer("Helias",1)
     DestroyEntity("Bishop")
@@ -415,6 +472,7 @@ function bloodmoonDefense()
     initMonasteryDef()
     Trigger.RequestTrigger(Events.LOGIC_EVENT_EVERY_SECOND, "", "graveAttackerPlan", 1, {}, {60})
     graveAttackerPlan(60)
+    StartSummer(1)
     Display.GfxSetSetLightParams(30,  0.0, 1.0, 40, -15, -50,  120,90,80,  81,21,21)
     Display.GfxSetSetFogParams(30, 0.0, 1.0, 1, 95,82,92, 3500,32000)
     local wtype = Logic.GetWeatherState()
@@ -480,11 +538,11 @@ function ritualFinished()
 	SetupPlayerAi( 7, {constructing = true, extracting = true, repairing = true, serfLimit = 12} )
     Tools.GiveResouces(7, 1000000 , 0, 1200000, 0, 2000000, 1000000)
     SetPlayerName(7, "Mary")
-    --createMarySpawner()
+    createMarySpawner()
 
     MapEditor_Armies[7].armies[1] = {
         offensiveArmies = {
-            strength	= 30,
+            strength	= 20,
             position = GetPosition("p7"),
             rodeLength = 200000,
             baseDefenseRange = 200000,
@@ -493,7 +551,7 @@ function ritualFinished()
             IDs	= {}
         },
         defensiveArmies = {
-            strength	= 30,
+            strength	= 20,
             position = GetPosition("p7"),
             baseDefenseRange = 12000,
             IDs	= {}
@@ -510,6 +568,7 @@ function ritualFinished()
     --MapEditor_Armies[4].armies[1].offensiveArmies.enemySearchPosition = GetPosition("bottomghostspawn3")
     --Cutscene
     cutsceneReplace()
+    DestroyEntity("spawnerp6")
     for i = 5, 6 do
         SetHostile(i,8)
     end
@@ -517,12 +576,14 @@ function ritualFinished()
         local bridge = ReplaceEntity( GetEntityId("bridge" .. i), Entities["PB_DrawBridgeClosed" .. i])
         SetEntityName(bridge, "bridge" .. i)
     end
+    for i = 1, 2 do
+        ReplaceEntity( GetEntityId("MaryGate" .. i), Entities.XD_WallStraightGate)
+    end
     CreateNPC {
         name = "Catapultmaker",
         callback = BriefingCatapultmakerAfterRitual,
     }
-    --StartSimpleJob("checkForSteamMashine")
-    StartSimpleJob("checkForVictory")
+    StartSimpleJob("checkForVictoryOnGround")
 end
 
 function cutsceneReplace()
@@ -556,6 +617,8 @@ function cutsceneReplace()
         ReplaceEntity( GetEntityId("bottomgate" .. i), Entities.XD_WallStraightGate)
         GATEOPEN[1] = true
     end
+    local bridge = ReplaceEntity( GetEntityId("bridgekerb"), Entities.PB_DrawBridgeClosed2)
+    SetEntityName(bridge, "bridgekerb")
     BriefingAdvance()
 end
 
@@ -604,25 +667,125 @@ function killBlackKnights()
     end
 end
 
-function checkForSteamMashine()
-    if IsDead("SteamMashine") then
-        for i = 1, 2 do
-            ReplaceEntity( GetEntityId("MaryGate" .. i), Entities.XD_WallStraightGate)
-        end
-        Message("Ari: Wir haben eine Maschine zerstört. Pilgrim du kennst dich doch mit Technik aus, wofür war die?")
-        StartCountdown(5,function ()
-            Message("Pilgrim: Technik? Ich bin Alchemist. Aber es scheint als hättest du Glück, ich war letztens bei Leonardo für Schwefel und er hat mir solche Dinger gezeigt.")
-        end,false)
-        StartCountdown(8,function ()
-            Message("Pilgrim: Die Dampfmaschine war eine Kontrolleinheit für die linken Tore. Unser zerstörerischer Ansatz war also genau das Richtige. Das Tor links ist jetzt offen.")
-        end,false)
+function checkForVictoryOnGround()
+    if IsDead("p7hq") or  GetHealth("p7hq") <= 30 then
+        headInside()
         return true
     end
 end
 
-function checkForVictory()
-    if IsDead("p7hq") then
+function headInside()
+    INSIDE = true
+    Logic.ChangeAllEntitiesPlayerID(8,2)
+    Logic.ChangeAllEntitiesPlayerID(1,8)
+    Explore.Hide("explGate1")
+    Explore.Hide("explGate2")
+    Explore.Hide("explGate3")
+    for i = 2, 8 do
+        Logic.SetShareExplorationWithPlayerFlag(1, i, 0)
+    end
+    createInsideDefender()
+    recreateHeroes(1)
+    BriefingHeadInside()
+    for i = 5, 7 do
+        SetNeutral(1,i)
+        SetNeutral(2,i)
+        SetNeutral(3,i)
+        SetNeutral(4,i)
+        SetNeutral(8,i)
+    end
+end
+
+function recreateHeroes(_i)
+    DestroyEntity("Ari")
+    CreateEntity(1,Entities.PU_Hero5,GetPosition("ariinside" .._i),"Ari")
+    DestroyEntity("Pilgrim")
+    CreateEntity(1,Entities.PU_Hero2,GetPosition("pilgriminside" .._i),"Pilgrim")
+    DestroyEntity("Dario")
+    CreateEntity(1,Entities.PU_Hero1c,GetPosition("darioinside".._i),"Dario")
+    DestroyEntity("Yuki")
+    CreateEntity(1,Entities.PU_Hero11,GetPosition("yukiinside".._i),"Yuki")
+    DestroyEntity("Varg")
+    CreateEntity(1,Entities.CU_Barbarian_Hero,GetPosition("varginside".._i),"Varg")
+    DestroyEntity("Kerberos")
+    CreateEntity(1,Entities.CU_BlackKnight,GetPosition("kerberosinside".._i),"Kerberos")
+    DestroyEntity("Helias")
+    CreateEntity(1,Entities.PU_Hero6,GetPosition("heliasinside".._i),"Helias")
+    if SCHWARZACTIVE then
+        DestroyEntity("Schwarz")
+        CreateEntity(1,Entities.CU_VeteranCaptain,GetPosition("schwarzinside".._i),"Schwarz")
+    end
+    if KARDINELACTIVE then
+        DestroyEntity("Kardinel")
+        createKardinel("kardinelinside".._i)
+        ChangePlayer("Kardinel",1)
+    end
+end
+
+function startInsideBattle()
+    armyInside()
+    StartSimpleJob("checkForArmyInside")
+end
+
+function checkForArmyInside()
+    if IsDead("Mary") then
+        for i = 1, 8 do
+            if Logic.EntityGetPlayer(GetEntityId("insidesoldiers" .. i)) == 7 then
+                return false
+            end
+        end
+        recreateHeroes(2)
+        DestroyEntity("Mary")
+        CreateEntity(7,Entities.CU_Mary_de_Mortfichet,GetPosition("maryrespawn"),"Mary")
+        SetNeutral(1,7)
+        SetNeutral(4,7)
+        BriefingInsideBattle2()
+        return true
+    end
+end
+
+function checkForVictoryInside()
+    if IsDead("Erebos") and IsDead("Mary") and IsDead("necroinside1") and IsDead("necroinside2") then -- Number of Leader Ghost
+        for i = 1, 4 do
+            if not IsDead("nvinside" .. i) then
+                return false
+            end
+        end
+        StartSummer(9999)
         BriefingVictory()
         return true
     end
+end
+
+function test()
+    ResearchTechnology(Technologies.T_HeroicArmor)
+    --ResearchTechnology(Technologies.T_HeroicWeapon)
+    MapEditor_SetupAI(7, 3, 100000, 3, "p7", 3, 0)
+    SetupPlayerAi( 7, {} )
+    MapEditor_Armies[7].armies[1] = {
+        offensiveArmies = {
+            strength	= 0,
+            position = GetPosition("p7"),
+            rodeLength = 200000,
+            baseDefenseRange = 200000,
+            AttackAllowed =	true,
+            baitDetection = false,
+            IDs	= {}
+        },
+        defensiveArmies = {
+            strength	= 0,
+            position = GetPosition("p7"),
+            baseDefenseRange = 12000,
+            IDs	= {}
+        },
+        position = GetPosition("p7"),
+    }
+    MapEditor_Armies.controlerId.offensiveArmies[1] = Trigger.RequestTrigger(Events.LOGIC_EVENT_EVERY_SECOND, "", "ControlMapEditor_Armies", 1, {}, {7, "offensiveArmies",1})
+    MapEditor_Armies.controlerId.defensiveArmies[1] = Trigger.RequestTrigger(Events.LOGIC_EVENT_EVERY_SECOND, "", "ControlMapEditor_Armies", 1, {}, {7, "defensiveArmies",1})
+    ResearchTechnology(Technologies.T_BetterTrainingBarracks,1)
+    ResearchTechnology(Technologies.T_MasterOfSmithery,1)
+    ResearchTechnology(Technologies.T_ChainMailArmor,1)
+    ResearchTechnology(Technologies.T_IronCasting,1)
+    ResearchTechnology(Technologies.T_PlateMailArmor,1)
+    headInside()
 end
